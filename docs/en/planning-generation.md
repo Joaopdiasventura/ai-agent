@@ -40,4 +40,8 @@ Where $B_{\operatorname{category}}=0.08$ for a new category, $B_{\operatorname{p
 
 Generation has realizers for each plan type and supports Portuguese and English. Unknown output language falls back to English. `joinSentences` deduplicates full sentences; `joinNatural` deduplicates entity labels and joins with `e` or `and`.
 
+`ConstrainedGenerator` is the provider-neutral wrapper around the deterministic generator. When configured, its provider receives only the question and planned evidence in the answer language. It must return JSON with an answer, language, and claims containing fact IDs. The validator requires each ID to be among the selected facts, each claim to be present in its cited evidence text, and the complete answer to equal the validated claims. Invalid JSON, unsupported wording, timeout, or provider failure uses the deterministic generator. This strict extractive check is intentionally conservative and may reject natural paraphrases.
+
+Contact facts are marked sensitive. They are omitted from provider evidence unless the query intent is contact. Provider calls are disabled when credentials/model configuration is missing. When configured, the selected evidence and question leave the local process; neither is logged by this app.
+
 For abstention, generation produces an internal explanation for debug. Public `Answer` still returns no response because public gating happens in `agent.executionHasResponse`.

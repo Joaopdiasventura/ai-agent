@@ -72,16 +72,30 @@ func TestHandleRejectsInvalidRequests(t *testing.T) {
 	}
 }
 
-func TestHandleUnknownQuestionReturnsLocalizedNotFound(t *testing.T) {
+func TestHandleUnknownQuestionReturnsLocalizedAbstention(t *testing.T) {
 	response := performAskRequest(t, `{"content":"Unrelated question"}`)
 
-	if response.Code != http.StatusNotFound {
-		t.Fatalf("status = %d, want %d; body: %s", response.Code, http.StatusNotFound, response.Body.String())
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d; body: %s", response.Code, http.StatusOK, response.Body.String())
 	}
 
 	body := decodeAskResponse(t, response)
-	if !strings.Contains(body.Response, "I don't have that specific information") {
+	if body.HasResponse || !strings.Contains(body.Response, "I don't have enough profile evidence") {
 		t.Fatalf("response = %q, want english not found message", body.Response)
+	}
+}
+
+func TestHandleServiceFailureDoesNotExposeInternalError(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/ask", strings.NewReader(`{"content":"question"}`))
+	response := httptest.NewRecorder()
+	Aswer(func(string) (agent.Result, error) {
+		return agent.Result{}, errors.New("private profile evidence in internal error")
+	}).ServeHTTP(response, request)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d", response.Code)
+	}
+	if strings.Contains(response.Body.String(), "private profile evidence") {
+		t.Fatalf("internal error leaked: %s", response.Body.String())
 	}
 }
 
@@ -92,13 +106,13 @@ func performAskRequest(t *testing.T, body string) *httptest.ResponseRecorder {
 		switch question {
 		case "Me fale sobre o auronix":
 			return agent.Result{
-				Response: "Auronix é um projeto de banco digital.",
+				Response: "Auronix é um projeto de banco digital.", HasResponse: true,
 			}, nil
 		case "Unrelated question":
-			return agent.Result{}, errors.New("I don't have that specific information")
+			return agent.Result{Language: "en", HasResponse: false}, nil
 		default:
 			return agent.Result{
-				Response: "Resposta de teste.",
+				Response: "Resposta de teste.", HasResponse: true,
 			}, nil
 		}
 	}

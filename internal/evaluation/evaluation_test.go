@@ -16,7 +16,7 @@ func createEvaluator(
 	t.Helper()
 
 	service, err :=
-		agent.New()
+		agent.NewWithProvider(nil)
 
 	if err != nil {
 		t.Fatal(err)

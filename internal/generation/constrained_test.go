@@ -1,0 +1,151 @@
+package generation
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	"ai-agent/internal/domain"
+)
+
+type fakeProvider struct {
+	output StructuredOutput
+	err    error
+	build  func(ProviderRequest) StructuredOutput
+	seen   ProviderRequest
+}
+
+func (p *fakeProvider) Name() string    { return "fake" }
+func (p *fakeProvider) Version() string { return "test-v1" }
+func (p *fakeProvider) Generate(_ context.Context, request ProviderRequest) (StructuredOutput, error) {
+	p.seen = request
+	if p.err != nil {
+		return StructuredOutput{}, p.err
+	}
+	if p.build != nil {
+		return p.build(request), nil
+	}
+	return p.output, nil
+}
+
+func TestEvidenceOutputValidation(t *testing.T) {
+	evidence := []Evidence{{FactID: "skill-go", Text: "João has experience with Go."}}
+	valid := StructuredOutput{Answer: evidence[0].Text, Language: domain.LanguageEnglish, Claims: []Claim{{Text: evidence[0].Text, FactIDs: []domain.FactID{"skill-go"}}}}
+	if err := ValidateOutput(valid, domain.LanguageEnglish, evidence); err != nil {
+		t.Fatalf("expected valid evidence output: %v", err)
+	}
+
+	tests := []struct {
+		name   string
+		output StructuredOutput
+	}{
+		{"unknown citation", StructuredOutput{Answer: evidence[0].Text, Language: domain.LanguageEnglish, Claims: []Claim{{Text: evidence[0].Text, FactIDs: []domain.FactID{"other"}}}}},
+		{"unrelated valid citation", StructuredOutput{Answer: evidence[0].Text, Language: domain.LanguageEnglish, Claims: []Claim{{Text: evidence[0].Text, FactIDs: []domain.FactID{"skill-go", "skill-java"}}}}},
+		{"unsupported claim", StructuredOutput{Answer: "João is a senior Go architect.", Language: domain.LanguageEnglish, Claims: []Claim{{Text: "João is a senior Go architect.", FactIDs: []domain.FactID{"skill-go"}}}}},
+		{"uncited answer suffix", StructuredOutput{Answer: evidence[0].Text + " He is senior.", Language: domain.LanguageEnglish, Claims: []Claim{{Text: evidence[0].Text, FactIDs: []domain.FactID{"skill-go"}}}}},
+		{"wrong language", StructuredOutput{Answer: evidence[0].Text, Language: domain.LanguagePortuguese, Claims: []Claim{{Text: evidence[0].Text, FactIDs: []domain.FactID{"skill-go"}}}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			selected := evidence
+			if test.name == "unrelated valid citation" {
+				selected = append(selected, Evidence{FactID: "skill-java", Text: "João has experience with Java."})
+			}
+			if err := ValidateOutput(test.output, domain.LanguageEnglish, selected); err == nil {
+				t.Fatal("expected invalid output to be rejected")
+			}
+		})
+	}
+}
+
+func TestConstrainedGeneratorUsesSelectedEvidenceAndValidatesProvider(t *testing.T) {
+	environment := createEnvironment(t)
+	plan := buildPlan(t, environment, "Ele sabe Go?")
+	material, err := Materialize(plan, environment.base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := &fakeProvider{build: func(request ProviderRequest) StructuredOutput {
+		if len(request.Evidence) == 0 {
+			return StructuredOutput{}
+		}
+		text := request.Evidence[0].Text
+		return StructuredOutput{Answer: text, Language: request.Language, Claims: []Claim{{Text: text, FactIDs: []domain.FactID{request.Evidence[0].FactID}}}}
+	}}
+	answer, err := NewConstrainedGenerator(provider, New()).Generate("Ele sabe Go?", plan, material)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if answer.Provider != "fake/test-v1" || len(answer.FactIDs) == 0 {
+		t.Fatalf("expected provider answer with citations, got %#v", answer)
+	}
+	if len(provider.seen.Evidence) != len(plan.FactIDs()) {
+		t.Fatalf("provider got %d facts, plan selected %d", len(provider.seen.Evidence), len(plan.FactIDs()))
+	}
+	for _, evidence := range provider.seen.Evidence {
+		if _, found := material.Fact(evidence.FactID); !found {
+			t.Fatalf("provider received unselected fact %s", evidence.FactID)
+		}
+	}
+}
+
+func TestConstrainedGeneratorFallsBackOnProviderFailureAndUnsupportedOutput(t *testing.T) {
+	environment := createEnvironment(t)
+	plan := buildPlan(t, environment, "Ele sabe Go?")
+	material, err := Materialize(plan, environment.base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fallback, err := New().Generate(plan, material)
+	if err != nil {
+		t.Fatal(err)
+	}
+	providers := []*fakeProvider{
+		{err: errors.New("provider unavailable")},
+		{build: func(request ProviderRequest) StructuredOutput {
+			return StructuredOutput{Answer: "João is a senior Go architect.", Language: request.Language, Claims: []Claim{{Text: "João is a senior Go architect.", FactIDs: []domain.FactID{request.Evidence[0].FactID}}}}
+		}},
+	}
+	for i, provider := range providers {
+		answer, err := NewConstrainedGenerator(provider, New()).Generate("Ele sabe Go?", plan, material)
+		if err != nil {
+			t.Fatalf("case %d: %v", i, err)
+		}
+		if answer.Text != fallback.Text || answer.Provider != "" {
+			t.Fatalf("case %d did not use deterministic fallback: %#v", i, answer)
+		}
+	}
+}
+
+type waitingProvider struct{}
+
+func (waitingProvider) Name() string    { return "fake-wait" }
+func (waitingProvider) Version() string { return "test-v1" }
+func (waitingProvider) Generate(ctx context.Context, _ ProviderRequest) (StructuredOutput, error) {
+	<-ctx.Done()
+	return StructuredOutput{}, ctx.Err()
+}
+
+func TestConstrainedGeneratorBoundsProviderWait(t *testing.T) {
+	environment := createEnvironment(t)
+	plan := buildPlan(t, environment, "Ele sabe Go?")
+	material, err := Materialize(plan, environment.base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	generator := NewConstrainedGenerator(waitingProvider{}, New())
+	generator.timeout = time.Millisecond
+	started := time.Now()
+	answer, err := generator.Generate("Ele sabe Go?", plan, material)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if time.Since(started) > time.Second {
+		t.Fatal("provider timeout was not bounded")
+	}
+	if strings.TrimSpace(answer.Text) == "" {
+		t.Fatal("expected deterministic response after timeout")
+	}
+}

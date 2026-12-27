@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"ai-agent/internal/confidence"
+	"ai-agent/internal/domain"
+	"ai-agent/internal/embedding"
 	"ai-agent/internal/generation"
 	"ai-agent/internal/index"
 	"ai-agent/internal/knowledge"
@@ -16,17 +18,46 @@ import (
 )
 
 type Service struct {
-	base       *knowledge.Knowledge
-	analyzer   *query.Analyzer
-	retriever  *retrieval.HybridRetriever
-	ranker     *ranking.Ranker
-	reasoner   *reasoning.Reasoner
-	planner    *planning.Planner
-	generator  *generation.Generator
-	confidence *confidence.Calculator
+	base        *knowledge.Knowledge
+	analyzer    *query.Analyzer
+	retriever   *retrieval.HybridRetriever
+	ranker      *ranking.Ranker
+	reasoner    *reasoning.Reasoner
+	planner     *planning.Planner
+	constrained *generation.ConstrainedGenerator
+	confidence  *confidence.Calculator
+}
+
+func (s *Service) VectorMetadata() (string, string) {
+	vector := s.retriever.Vector()
+	if vector == nil {
+		return "", ""
+	}
+	return vector.ModelVersion(), vector.IndexVersion()
+}
+
+func (s *Service) GenerationMetadata() (string, string) {
+	return s.constrained.ProviderMetadata()
+}
+
+func (s *Service) EmbeddingExternal() bool {
+	return s.retriever.Vector() != nil && s.retriever.Vector().External()
 }
 
 func New() (*Service, error) {
+	provider, _ := generation.ConfiguredProviderFromEnv()
+	embedder, err := embedding.ConfiguredEmbedderFromEnv()
+	if err != nil || embedder == nil {
+		embedder = embedding.HashEmbedder{Dimensions: 256}
+	}
+	return NewWithComponents(provider, embedder)
+}
+
+func NewWithProvider(provider generation.Provider) (*Service, error) {
+	return NewWithComponents(provider, embedding.HashEmbedder{Dimensions: 256})
+}
+
+func NewWithComponents(provider generation.Provider, embedder embedding.Embedder) (*Service, error) {
 	base, err :=
 		knowledge.New()
 
@@ -62,9 +93,10 @@ func New() (*Service, error) {
 	}
 
 	retriever, err :=
-		retrieval.NewHybridRetriever(
+		retrieval.NewHybridRetrieverWithEmbedder(
 			base,
 			currentIndex,
+			embedder,
 		)
 
 	if err != nil {
@@ -93,14 +125,14 @@ func New() (*Service, error) {
 	}
 
 	return &Service{
-		base:       base,
-		analyzer:   analyzer,
-		retriever:  retriever,
-		ranker:     ranker,
-		reasoner:   reasoner,
-		planner:    planner,
-		generator:  generation.New(),
-		confidence: confidence.New(),
+		base:        base,
+		analyzer:    analyzer,
+		retriever:   retriever,
+		ranker:      ranker,
+		reasoner:    reasoner,
+		planner:     planner,
+		constrained: generation.NewConstrainedGenerator(provider, generation.New()),
+		confidence:  confidence.New(),
 	}, nil
 }
 
@@ -132,12 +164,17 @@ func (s *Service) Answer(
 		Language:        currentExecution.answer.Language,
 		Confidence:      currentExecution.confidence.Score,
 		ConfidenceLevel: currentExecution.confidence.Level,
+		Evidence:        s.evidenceFor(currentExecution.answer.FactIDs, currentExecution.answer.Language),
 	}, nil
 }
 
 func (s *Service) execute(
 	question string,
 ) (execution, error) {
+	return s.executeMode(question, retrieval.ModeHybrid)
+}
+
+func (s *Service) executeMode(question string, mode retrieval.Mode) (execution, error) {
 	question =
 		strings.TrimSpace(
 			question,
@@ -154,9 +191,10 @@ func (s *Service) execute(
 		)
 
 	retrieved :=
-		s.retriever.Search(
+		s.retriever.SearchMode(
 			currentQuery,
 			80,
+			mode,
 		)
 
 	ranked :=
@@ -186,11 +224,7 @@ func (s *Service) execute(
 		return execution{}, err
 	}
 
-	answer, err :=
-		s.generator.Generate(
-			plan,
-			material,
-		)
+	answer, err := s.constrained.Generate(question, plan, material)
 
 	if err != nil {
 		return execution{}, err
@@ -228,6 +262,18 @@ func (s *Service) execute(
 		answer:     answer,
 		confidence: confidenceResult,
 	}, nil
+}
+
+func (s *Service) evidenceFor(ids []domain.FactID, lang domain.Language) []Evidence {
+	result := make([]Evidence, 0, len(ids))
+	for _, id := range ids {
+		fact, found := s.base.Fact(id)
+		if !found {
+			continue
+		}
+		result = append(result, Evidence{FactID: id, Statement: fact.Statement.For(lang), Source: fact.Source})
+	}
+	return result
 }
 
 func executionHasResponse(

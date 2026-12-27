@@ -8,6 +8,7 @@ type Answer struct {
 	Text     string
 	Language domain.Language
 	FactIDs  []domain.FactID
+	Provider string
 }
 
 func (a Answer) Empty() bool {

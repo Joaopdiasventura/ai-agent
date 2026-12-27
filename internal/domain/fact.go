@@ -45,13 +45,13 @@ const (
 )
 
 type FactObject struct {
-	Kind     FactObjectKind
-	EntityID EntityID
-	Text     LocalizedText
-	Number   float64
-	Boolean  bool
-	Unit     string
-	Operator NumberOperator
+	Kind     FactObjectKind `json:"kind"`
+	EntityID EntityID       `json:"entity_id,omitempty"`
+	Text     LocalizedText  `json:"text,omitempty"`
+	Number   float64        `json:"number,omitempty"`
+	Boolean  bool           `json:"boolean,omitempty"`
+	Unit     string         `json:"unit,omitempty"`
+	Operator NumberOperator `json:"operator,omitempty"`
 }
 
 func EntityObject(entityID EntityID) FactObject {
@@ -113,8 +113,8 @@ func (o FactObject) Valid() bool {
 }
 
 type YearMonth struct {
-	Year  int
-	Month int
+	Year  int `json:"year"`
+	Month int `json:"month"`
 }
 
 func (d YearMonth) Valid() bool {
@@ -130,10 +130,18 @@ func (d YearMonth) Before(other YearMonth) bool {
 }
 
 type Period struct {
-	Start   *YearMonth
-	End     *YearMonth
-	Current bool
+	Start   *YearMonth `json:"start,omitempty"`
+	End     *YearMonth `json:"end,omitempty"`
+	Current bool       `json:"current,omitempty"`
 }
+
+type ExperienceKind string
+
+const (
+	ExperienceKindProfessional    ExperienceKind = "professional"
+	ExperienceKindPersonalProject ExperienceKind = "personal_project"
+	ExperienceKindAcademic        ExperienceKind = "academic"
+)
 
 func (p Period) Validate() error {
 	if p.Start != nil && !p.Start.Valid() {
@@ -156,17 +164,19 @@ func (p Period) Validate() error {
 }
 
 type Fact struct {
-	ID         FactID
-	Subject    EntityID
-	Predicate  Relation
-	Object     FactObject
-	Category   FactCategory
-	Concepts   []ConceptID
-	Context    []EntityID
-	Statement  LocalizedText
-	Period     *Period
-	Importance float64
-	Source     string
+	ID             FactID         `json:"id"`
+	Subject        EntityID       `json:"subject"`
+	Predicate      Relation       `json:"predicate"`
+	Object         FactObject     `json:"object"`
+	Category       FactCategory   `json:"category"`
+	ExperienceKind ExperienceKind `json:"experience_kind,omitempty"`
+	Concepts       []ConceptID    `json:"concepts,omitempty"`
+	Context        []EntityID     `json:"context,omitempty"`
+	Statement      LocalizedText  `json:"statement"`
+	Period         *Period        `json:"period,omitempty"`
+	Importance     float64        `json:"importance"`
+	Source         string         `json:"source"`
+	Sensitive      bool           `json:"sensitive,omitempty"`
 }
 
 func (f Fact) Validate() error {

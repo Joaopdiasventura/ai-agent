@@ -13,8 +13,8 @@ func (l Language) IsSupported() bool {
 }
 
 type LocalizedText struct {
-	PT string
-	EN string
+	PT string `json:"pt,omitempty"`
+	EN string `json:"en,omitempty"`
 }
 
 func (t LocalizedText) For(language Language) string {
@@ -34,5 +34,5 @@ func (t LocalizedText) For(language Language) string {
 }
 
 func (t LocalizedText) Empty() bool {
-    return t.PT == "" && t.EN == ""
+	return t.PT == "" && t.EN == ""
 }

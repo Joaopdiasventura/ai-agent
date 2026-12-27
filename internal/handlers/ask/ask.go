@@ -30,22 +30,27 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 			case errors.As(err, &maxBytesError):
 				writeJSON(w, http.StatusRequestEntityTooLarge, AskResponse{
 					Response: "Body da requisição excede o limite permitido.",
+					Error:    "request_too_large",
 				})
 			case errors.As(err, &syntaxError):
 				writeJSON(w, http.StatusBadRequest, AskResponse{
 					Response: "JSON inválido.",
+					Error:    "invalid_json",
 				})
 			case errors.As(err, &typeError):
 				writeJSON(w, http.StatusBadRequest, AskResponse{
 					Response: "Tipo de campo inválido.",
+					Error:    "invalid_field_type",
 				})
 			case errors.Is(err, io.EOF):
 				writeJSON(w, http.StatusBadRequest, AskResponse{
 					Response: "Body da requisição vazio.",
+					Error:    "empty_body",
 				})
 			default:
 				writeJSON(w, http.StatusBadRequest, AskResponse{
 					Response: "Body da requisição inválido.",
+					Error:    "invalid_body",
 				})
 			}
 
@@ -55,6 +60,7 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 		if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
 			writeJSON(w, http.StatusBadRequest, AskResponse{
 				Response: "O body deve conter apenas um objeto JSON.",
+				Error:    "multiple_json_values",
 			})
 			return
 		}
@@ -64,6 +70,7 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 		if question == "" {
 			writeJSON(w, http.StatusBadRequest, AskResponse{
 				Response: "O campo content é obrigatório.",
+				Error:    "missing_content",
 			})
 			return
 		}
@@ -71,30 +78,30 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 		result, err := Answer(question)
 
 		if err != nil {
-			writeJSON(w, http.StatusNotFound, AskResponse{
-				Response: err.Error(),
+			writeJSON(w, http.StatusServiceUnavailable, AskResponse{
+				Response: "Service temporarily unavailable.",
+				Error:    "service_unavailable",
 			})
 			return
 		}
 
 		if !result.HasResponse {
-			var response string
-
-			if result.Language ==
-				domain.LanguageEnglish {
-				response = "I don't have that specific information, but I can talk about João's experience, projects, technologies, services, or contact details."
+			response := "Não encontrei evidência suficiente no perfil para responder."
+			if result.Language == domain.LanguageEnglish {
+				response = "I don't have enough profile evidence to answer that."
 			}
 
-			response = "Não encontrei essa informação específica, mas posso falar sobre experiência, projetos, tecnologias, serviços ou contato do João."
-
-			writeJSON(w, http.StatusNotFound, AskResponse{
-				Response: response,
+			writeJSON(w, http.StatusOK, AskResponse{
+				Response:    response,
+				HasResponse: false,
 			})
 			return
 		}
 
 		writeJSON(w, http.StatusOK, AskResponse{
-			Response: result.Response,
+			Response:    result.Response,
+			HasResponse: true,
+			Evidence:    result.Evidence,
 		})
 	}
 }

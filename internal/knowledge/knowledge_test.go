@@ -1,6 +1,7 @@
 package knowledge
 
 import (
+	"encoding/json"
 	"testing"
 
 	"ai-agent/internal/domain"
@@ -19,6 +20,80 @@ func TestKnowledgeBuildsSuccessfully(t *testing.T) {
 
 	if len(base.Facts()) == 0 {
 		t.Fatal("expected facts")
+	}
+}
+
+func TestStructuredKnowledgeRejectsInvalidReference(t *testing.T) {
+	var profile profileFile
+	if err := json.Unmarshal(profileJSON, &profile); err != nil {
+		t.Fatal(err)
+	}
+	profile.Facts[0].Subject = "missing-person"
+	data, err := json.Marshal(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewFromJSON(data); err == nil {
+		t.Fatal("expected missing entity reference to be rejected")
+	}
+}
+
+func TestStructuredKnowledgeRejectsContradictoryLocations(t *testing.T) {
+	var profile profileFile
+	if err := json.Unmarshal(profileJSON, &profile); err != nil {
+		t.Fatal(err)
+	}
+	profile.Entities = append(profile.Entities, domain.Entity{ID: "fixture-location", Type: domain.EntityTypeLocation, Name: domain.LocalizedText{PT: "Local de teste", EN: "Test location"}})
+	for _, fact := range profile.Facts {
+		if fact.ID != "profile-location" {
+			continue
+		}
+		conflict := fact
+		conflict.ID = "fixture-location-conflict"
+		conflict.Object = domain.EntityObject("fixture-location")
+		conflict.Statement = domain.LocalizedText{PT: "Local de teste.", EN: "Test location."}
+		profile.Facts = append(profile.Facts, conflict)
+		break
+	}
+	data, err := json.Marshal(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewFromJSON(data); err == nil {
+		t.Fatal("expected overlapping contradictory facts to be rejected")
+	}
+}
+
+func TestStructuredKnowledgeRequiresExperienceDistinction(t *testing.T) {
+	var profile profileFile
+	if err := json.Unmarshal(profileJSON, &profile); err != nil {
+		t.Fatal(err)
+	}
+	for i := range profile.Facts {
+		if profile.Facts[i].Category == domain.FactCategoryProject {
+			profile.Facts[i].ExperienceKind = "professional"
+			break
+		}
+	}
+	data, err := json.Marshal(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewFromJSON(data); err == nil {
+		t.Fatal("expected project kind mismatch to be rejected")
+	}
+}
+
+func TestKnowledgeMarksContactFactsSensitive(t *testing.T) {
+	base, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []domain.FactID{"profile-email", "profile-phone"} {
+		fact, found := base.Fact(id)
+		if !found || !fact.Sensitive {
+			t.Fatalf("expected %s to be explicitly sensitive", id)
+		}
 	}
 }
 

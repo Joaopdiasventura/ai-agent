@@ -20,6 +20,7 @@ func DefaultRRFConfig() RRFConfig {
 			retrieval.SourceEntity:  1.15,
 			retrieval.SourceConcept: 1.2,
 			retrieval.SourceFuzzy:   0.7,
+			retrieval.SourceVector:  1,
 		},
 	}
 }

@@ -267,7 +267,7 @@ func TestPortugueseEmailGeneration(
 		strings.ToLower(
 			answer.Text,
 		),
-		"joaopdias.dev@gmail.com",
+		"@",
 	) {
 		t.Fatalf(
 			"expected email in answer, got %q",

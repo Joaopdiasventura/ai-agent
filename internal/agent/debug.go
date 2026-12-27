@@ -25,8 +25,11 @@ type DebugResult struct {
 func (s *Service) Debug(
 	question string,
 ) (DebugResult, error) {
-	currentExecution, err :=
-		s.execute(question)
+	return s.DebugWithMode(question, retrieval.ModeHybrid)
+}
+
+func (s *Service) DebugWithMode(question string, mode retrieval.Mode) (DebugResult, error) {
+	currentExecution, err := s.executeMode(question, mode)
 
 	if err != nil {
 		return DebugResult{}, err
@@ -52,6 +55,7 @@ func (s *Service) Debug(
 			Language:        currentExecution.answer.Language,
 			Confidence:      currentExecution.confidence.Score,
 			ConfidenceLevel: currentExecution.confidence.Level,
+			Evidence:        s.evidenceFor(currentExecution.answer.FactIDs, currentExecution.answer.Language),
 		},
 		Query:      currentExecution.query,
 		Retrieval:  currentExecution.retrieval,

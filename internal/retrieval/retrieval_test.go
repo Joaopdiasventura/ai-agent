@@ -1,9 +1,12 @@
 package retrieval
 
 import (
+	"context"
+	"errors"
 	"testing"
 
 	"ai-agent/internal/domain"
+	"ai-agent/internal/embedding"
 	searchindex "ai-agent/internal/index"
 	"ai-agent/internal/knowledge"
 	"ai-agent/internal/ontology"
@@ -89,12 +92,106 @@ func TestHybridRetrieverBuilds(
 			10,
 		)
 
-	if len(result.Rankings) != 4 {
+	if len(result.Rankings) != 5 {
 		t.Fatalf(
-			"expected 4 rankings, got %d",
+			"expected 5 rankings, got %d",
 			len(result.Rankings),
 		)
 	}
+}
+
+func TestVectorOnlyAndHybridFallback(t *testing.T) {
+	environment := createEnvironment(t)
+	currentQuery := environment.analyzer.Analyze("Me fale sobre o GGCompress")
+	vectorOnly := environment.retriever.SearchMode(currentQuery, 10, ModeVector)
+	if ranking, found := vectorOnly.Ranking(SourceVector); !found || len(ranking.Candidates) == 0 {
+		t.Fatal("expected vector-only candidates")
+	}
+
+	failed := &toggleEmbedder{}
+	retriever, err := NewHybridRetrieverWithEmbedder(environment.base, mustIndex(t, environment.base), failed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failed.fail = true
+	result := retriever.Search(currentQuery, 10)
+	if len(result.Rankings) != 4 {
+		t.Fatalf("expected deterministic sources after vector failure, got %d", len(result.Rankings))
+	}
+	if _, found := result.Ranking(SourceLexical); !found {
+		t.Fatal("expected lexical fallback")
+	}
+}
+
+func TestVectorIndexBatchesStatementsAndExcludesSensitiveFacts(t *testing.T) {
+	base, err := knowledge.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	embedder := &batchSpyEmbedder{}
+	vector, err := NewVectorRetriever(base, embedder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(embedder.batches) != 2 {
+		t.Fatalf("got %d language batches, want 2", len(embedder.batches))
+	}
+	expectedDocuments := 0
+	for _, fact := range base.Facts() {
+		if !fact.Sensitive {
+			expectedDocuments++
+		}
+	}
+	for _, batch := range embedder.batches {
+		if len(batch) != expectedDocuments {
+			t.Fatalf("indexed %d documents, want %d non-sensitive facts", len(batch), expectedDocuments)
+		}
+	}
+	if vector.IndexVersion() != "profile-v1/test-batch-v1" {
+		t.Fatalf("unexpected index version %s", vector.IndexVersion())
+	}
+}
+
+type batchSpyEmbedder struct{ batches [][]string }
+
+func (e *batchSpyEmbedder) ModelVersion() string { return "test-batch-v1" }
+func (e *batchSpyEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
+	return embedding.HashEmbedder{Dimensions: 32}.Embed(ctx, text)
+}
+func (e *batchSpyEmbedder) EmbedBatch(ctx context.Context, texts []string) ([][]float64, error) {
+	e.batches = append(e.batches, append([]string(nil), texts...))
+	values := make([][]float64, len(texts))
+	for i, text := range texts {
+		vector, err := e.Embed(ctx, text)
+		if err != nil {
+			return nil, err
+		}
+		values[i] = vector
+	}
+	return values, nil
+}
+
+type toggleEmbedder struct{ fail bool }
+
+func (e *toggleEmbedder) ModelVersion() string { return "test-v1" }
+func (e *toggleEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
+	if e.fail {
+		return nil, errors.New("test embedding failure")
+	}
+	return embedding.HashEmbedder{Dimensions: 32}.Embed(ctx, text)
+}
+
+func mustIndex(t *testing.T, base *knowledge.Knowledge) *searchindex.Index {
+	t.Helper()
+	currentOntology, err := ontology.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentIndex, err := searchindex.New(base, currentOntology)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return currentIndex
 }
 
 func TestLexicalRetrieverFindsGGCompress(

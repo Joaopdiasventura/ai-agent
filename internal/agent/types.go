@@ -16,6 +16,21 @@ type Result struct {
 	Language        domain.Language  `json:"language"`
 	Confidence      float64          `json:"confidence"`
 	ConfidenceLevel confidence.Level `json:"confidence_level"`
+	Evidence        []Evidence       `json:"evidence,omitempty"`
+}
+
+type Evidence struct {
+	FactID    domain.FactID `json:"fact_id"`
+	Statement string        `json:"statement"`
+	Source    string        `json:"source"`
+}
+
+func (r Result) EvidenceIDs() []domain.FactID {
+	ids := make([]domain.FactID, 0, len(r.Evidence))
+	for _, evidence := range r.Evidence {
+		ids = append(ids, evidence.FactID)
+	}
+	return ids
 }
 
 type execution struct {

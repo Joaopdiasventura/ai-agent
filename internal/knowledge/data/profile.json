@@ -1,0 +1,3615 @@
+{
+  "version": "profile-v1",
+  "entities": [
+    {
+      "id": "angular",
+      "type": "technology",
+      "name": {
+        "pt": "Angular",
+        "en": "Angular"
+      }
+    },
+    {
+      "id": "auronix",
+      "type": "project",
+      "name": {
+        "pt": "Auronix",
+        "en": "Auronix"
+      },
+      "aliases": {
+        "unknown": [
+          "banco digital",
+          "digital bank"
+        ]
+      }
+    },
+    {
+      "id": "aws",
+      "type": "technology",
+      "name": {
+        "pt": "AWS",
+        "en": "AWS"
+      },
+      "aliases": {
+        "unknown": [
+          "amazon web services"
+        ]
+      }
+    },
+    {
+      "id": "base44",
+      "type": "technology",
+      "name": {
+        "pt": "Base44",
+        "en": "Base44"
+      }
+    },
+    {
+      "id": "certification-aws",
+      "type": "certification",
+      "name": {
+        "pt": "AWS - Implantação de microsserviços no Amazon EKS e Modelagem de arquiteturas orientadas a eventos",
+        "en": "AWS - Microservices deployment on Amazon EKS and event-driven architecture modeling"
+      }
+    },
+    {
+      "id": "certification-edb",
+      "type": "certification",
+      "name": {
+        "pt": "EDB - Postgres Distribuído",
+        "en": "EDB - Distributed Postgres"
+      }
+    },
+    {
+      "id": "certification-mongodb",
+      "type": "certification",
+      "name": {
+        "pt": "MongoDB - Modelagem de Dados e Conhecimento do setor de serviços financeiros",
+        "en": "MongoDB - Data Modeling and Financial Services Industry Knowledge"
+      }
+    },
+    {
+      "id": "cloudflare",
+      "type": "technology",
+      "name": {
+        "pt": "Cloudflare",
+        "en": "Cloudflare"
+      }
+    },
+    {
+      "id": "docker",
+      "type": "technology",
+      "name": {
+        "pt": "Docker",
+        "en": "Docker"
+      }
+    },
+    {
+      "id": "ecs",
+      "type": "technology",
+      "name": {
+        "pt": "Amazon ECS",
+        "en": "Amazon ECS"
+      },
+      "aliases": {
+        "unknown": [
+          "ecs"
+        ]
+      }
+    },
+    {
+      "id": "eks",
+      "type": "technology",
+      "name": {
+        "pt": "Amazon EKS",
+        "en": "Amazon EKS"
+      },
+      "aliases": {
+        "unknown": [
+          "eks"
+        ]
+      }
+    },
+    {
+      "id": "english",
+      "type": "language",
+      "name": {
+        "pt": "Inglês",
+        "en": "English"
+      }
+    },
+    {
+      "id": "etec-guarulhos",
+      "type": "institution",
+      "name": {
+        "pt": "Etec de Guarulhos",
+        "en": "Etec de Guarulhos"
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "type": "technology",
+      "name": {
+        "pt": "FFmpeg",
+        "en": "FFmpeg"
+      }
+    },
+    {
+      "id": "fiap",
+      "type": "institution",
+      "name": {
+        "pt": "FIAP",
+        "en": "FIAP"
+      }
+    },
+    {
+      "id": "ggcompress",
+      "type": "project",
+      "name": {
+        "pt": "GGCompress",
+        "en": "GGCompress"
+      },
+      "aliases": {
+        "unknown": [
+          "gg compress",
+          "ggcompress"
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "type": "technology",
+      "name": {
+        "pt": "Go",
+        "en": "Go"
+      },
+      "aliases": {
+        "unknown": [
+          "golang"
+        ]
+      }
+    },
+    {
+      "id": "iam",
+      "type": "technology",
+      "name": {
+        "pt": "AWS IAM",
+        "en": "AWS IAM"
+      },
+      "aliases": {
+        "unknown": [
+          "iam"
+        ]
+      }
+    },
+    {
+      "id": "java",
+      "type": "technology",
+      "name": {
+        "pt": "Java",
+        "en": "Java"
+      }
+    },
+    {
+      "id": "javascript",
+      "type": "technology",
+      "name": {
+        "pt": "JavaScript",
+        "en": "JavaScript"
+      },
+      "aliases": {
+        "unknown": [
+          "javascript",
+          "java script"
+        ]
+      }
+    },
+    {
+      "id": "joao",
+      "type": "person",
+      "name": {
+        "pt": "João Paulo Dias Ventura",
+        "en": "João Paulo Dias Ventura"
+      },
+      "aliases": {
+        "en": [
+          "he",
+          "him",
+          "his"
+        ],
+        "pt": [
+          "ele"
+        ],
+        "unknown": [
+          "joao",
+          "joao paulo",
+          "joão",
+          "joão paulo"
+        ]
+      }
+    },
+    {
+      "id": "jwt",
+      "type": "technology",
+      "name": {
+        "pt": "JWT",
+        "en": "JWT"
+      }
+    },
+    {
+      "id": "kafka",
+      "type": "technology",
+      "name": {
+        "pt": "Kafka",
+        "en": "Kafka"
+      },
+      "aliases": {
+        "unknown": [
+          "apache kafka"
+        ]
+      }
+    },
+    {
+      "id": "kubernetes",
+      "type": "technology",
+      "name": {
+        "pt": "Kubernetes",
+        "en": "Kubernetes"
+      },
+      "aliases": {
+        "unknown": [
+          "k8s"
+        ]
+      }
+    },
+    {
+      "id": "mongodb",
+      "type": "technology",
+      "name": {
+        "pt": "MongoDB",
+        "en": "MongoDB"
+      },
+      "aliases": {
+        "unknown": [
+          "mongo"
+        ]
+      }
+    },
+    {
+      "id": "nestjs",
+      "type": "technology",
+      "name": {
+        "pt": "NestJS",
+        "en": "NestJS"
+      },
+      "aliases": {
+        "unknown": [
+          "nest",
+          "nest.js"
+        ]
+      }
+    },
+    {
+      "id": "nextjs",
+      "type": "technology",
+      "name": {
+        "pt": "Next.js",
+        "en": "Next.js"
+      },
+      "aliases": {
+        "unknown": [
+          "nextjs",
+          "next js"
+        ]
+      }
+    },
+    {
+      "id": "nodejs",
+      "type": "technology",
+      "name": {
+        "pt": "Node.js",
+        "en": "Node.js"
+      },
+      "aliases": {
+        "unknown": [
+          "node",
+          "nodejs"
+        ]
+      }
+    },
+    {
+      "id": "oauth2",
+      "type": "technology",
+      "name": {
+        "pt": "OAuth2",
+        "en": "OAuth2"
+      },
+      "aliases": {
+        "unknown": [
+          "oauth"
+        ]
+      }
+    },
+    {
+      "id": "openai-file-search",
+      "type": "technology",
+      "name": {
+        "pt": "OpenAI File Search",
+        "en": "OpenAI File Search"
+      },
+      "aliases": {
+        "unknown": [
+          "file search"
+        ]
+      }
+    },
+    {
+      "id": "openai-vector-stores",
+      "type": "technology",
+      "name": {
+        "pt": "OpenAI Vector Stores",
+        "en": "OpenAI Vector Stores"
+      },
+      "aliases": {
+        "unknown": [
+          "vector stores"
+        ]
+      }
+    },
+    {
+      "id": "portuguese",
+      "type": "language",
+      "name": {
+        "pt": "Português",
+        "en": "Portuguese"
+      }
+    },
+    {
+      "id": "postgresql",
+      "type": "technology",
+      "name": {
+        "pt": "PostgreSQL",
+        "en": "PostgreSQL"
+      },
+      "aliases": {
+        "unknown": [
+          "postgres"
+        ]
+      }
+    },
+    {
+      "id": "prometheus",
+      "type": "technology",
+      "name": {
+        "pt": "Prometheus",
+        "en": "Prometheus"
+      }
+    },
+    {
+      "id": "rabbitmq",
+      "type": "technology",
+      "name": {
+        "pt": "RabbitMQ",
+        "en": "RabbitMQ"
+      },
+      "aliases": {
+        "unknown": [
+          "rabbit"
+        ]
+      }
+    },
+    {
+      "id": "react",
+      "type": "technology",
+      "name": {
+        "pt": "React",
+        "en": "React"
+      }
+    },
+    {
+      "id": "redis",
+      "type": "technology",
+      "name": {
+        "pt": "Redis",
+        "en": "Redis"
+      }
+    },
+    {
+      "id": "representa-online",
+      "type": "company",
+      "name": {
+        "pt": "Representa Online",
+        "en": "Representa Online"
+      },
+      "aliases": {
+        "unknown": [
+          "representa"
+        ]
+      }
+    },
+    {
+      "id": "role-junior-software-developer",
+      "type": "role",
+      "name": {
+        "pt": "Desenvolvedor Júnior",
+        "en": "Junior Software Developer"
+      }
+    },
+    {
+      "id": "role-mid-software-developer",
+      "type": "role",
+      "name": {
+        "pt": "Desenvolvedor Pleno",
+        "en": "Mid-level Software Developer"
+      }
+    },
+    {
+      "id": "role-systems-developer-intern",
+      "type": "role",
+      "name": {
+        "pt": "Desenvolvedor de Sistemas - Estágio",
+        "en": "Systems Developer Intern"
+      }
+    },
+    {
+      "id": "s3",
+      "type": "technology",
+      "name": {
+        "pt": "Amazon S3",
+        "en": "Amazon S3"
+      },
+      "aliases": {
+        "unknown": [
+          "s3"
+        ]
+      }
+    },
+    {
+      "id": "sao-paulo",
+      "type": "location",
+      "name": {
+        "pt": "São Paulo - SP",
+        "en": "São Paulo, Brazil"
+      }
+    },
+    {
+      "id": "sha256",
+      "type": "technology",
+      "name": {
+        "pt": "SHA-256",
+        "en": "SHA-256"
+      },
+      "aliases": {
+        "unknown": [
+          "sha256"
+        ]
+      }
+    },
+    {
+      "id": "spring-boot",
+      "type": "technology",
+      "name": {
+        "pt": "Spring Boot",
+        "en": "Spring Boot"
+      },
+      "aliases": {
+        "unknown": [
+          "spring"
+        ]
+      }
+    },
+    {
+      "id": "sqs",
+      "type": "technology",
+      "name": {
+        "pt": "Amazon SQS",
+        "en": "Amazon SQS"
+      },
+      "aliases": {
+        "unknown": [
+          "sqs"
+        ]
+      }
+    },
+    {
+      "id": "tauri",
+      "type": "technology",
+      "name": {
+        "pt": "Tauri",
+        "en": "Tauri"
+      }
+    },
+    {
+      "id": "terraform",
+      "type": "technology",
+      "name": {
+        "pt": "Terraform",
+        "en": "Terraform"
+      }
+    },
+    {
+      "id": "typescript",
+      "type": "technology",
+      "name": {
+        "pt": "TypeScript",
+        "en": "TypeScript"
+      },
+      "aliases": {
+        "unknown": [
+          "typescript",
+          "type script"
+        ]
+      }
+    },
+    {
+      "id": "ufind",
+      "type": "company",
+      "name": {
+        "pt": "uFind Tecnologia",
+        "en": "uFind Tecnologia"
+      },
+      "aliases": {
+        "unknown": [
+          "ufind"
+        ]
+      }
+    },
+    {
+      "id": "vox",
+      "type": "project",
+      "name": {
+        "pt": "Vox",
+        "en": "Vox"
+      },
+      "aliases": {
+        "unknown": [
+          "plataforma eleitoral",
+          "electoral platform"
+        ]
+      }
+    },
+    {
+      "id": "web-workers",
+      "type": "technology",
+      "name": {
+        "pt": "Web Workers",
+        "en": "Web Workers"
+      },
+      "aliases": {
+        "unknown": [
+          "web worker",
+          "web workers"
+        ]
+      }
+    },
+    {
+      "id": "worker-threads",
+      "type": "technology",
+      "name": {
+        "pt": "Worker Threads",
+        "en": "Worker Threads"
+      },
+      "aliases": {
+        "unknown": [
+          "worker thread",
+          "worker threads"
+        ]
+      }
+    },
+    {
+      "id": "x-tube",
+      "type": "project",
+      "name": {
+        "pt": "X Tube",
+        "en": "X Tube"
+      },
+      "aliases": {
+        "unknown": [
+          "x tube",
+          "xtube"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "certification-aws",
+      "subject": "joao",
+      "predicate": "certified_in",
+      "object": {
+        "kind": "entity",
+        "entity_id": "certification-aws",
+        "text": {}
+      },
+      "category": "certification",
+      "concepts": [
+        "aws",
+        "kubernetes",
+        "event-driven"
+      ],
+      "statement": {
+        "pt": "O currículo de João lista certificação AWS sobre implantação de microsserviços no Amazon EKS e modelagem de arquiteturas orientadas a eventos.",
+        "en": "João's résumé lists AWS certification covering microservices deployment on Amazon EKS and event-driven architecture modeling."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "certification-edb",
+      "subject": "joao",
+      "predicate": "certified_in",
+      "object": {
+        "kind": "entity",
+        "entity_id": "certification-edb",
+        "text": {}
+      },
+      "category": "certification",
+      "concepts": [
+        "postgresql",
+        "distributed-systems",
+        "database"
+      ],
+      "statement": {
+        "pt": "O currículo de João lista certificação EDB em Postgres Distribuído.",
+        "en": "João's résumé lists an EDB certification in Distributed Postgres."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "certification-mongodb",
+      "subject": "joao",
+      "predicate": "certified_in",
+      "object": {
+        "kind": "entity",
+        "entity_id": "certification-mongodb",
+        "text": {}
+      },
+      "category": "certification",
+      "concepts": [
+        "mongodb",
+        "data-modeling",
+        "financial-systems"
+      ],
+      "statement": {
+        "pt": "O currículo de João lista certificação MongoDB em modelagem de dados e conhecimento do setor de serviços financeiros.",
+        "en": "João's résumé lists MongoDB certification in data modeling and financial services industry knowledge."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "education-etec-course",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Desenvolvimento de Sistemas",
+          "en": "Systems Development"
+        }
+      },
+      "category": "education",
+      "concepts": [
+        "education",
+        "software-development"
+      ],
+      "context": [
+        "etec-guarulhos"
+      ],
+      "statement": {
+        "pt": "Na Etec de Guarulhos, João cursou Desenvolvimento de Sistemas.",
+        "en": "At Etec de Guarulhos, João studied Systems Development."
+      },
+      "period": {
+        "start": {
+          "year": 2023,
+          "month": 2
+        },
+        "end": {
+          "year": 2025,
+          "month": 12
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "academic"
+    },
+    {
+      "id": "education-etec-institution",
+      "subject": "joao",
+      "predicate": "studied_at",
+      "object": {
+        "kind": "entity",
+        "entity_id": "etec-guarulhos",
+        "text": {}
+      },
+      "category": "education",
+      "concepts": [
+        "education",
+        "software-development"
+      ],
+      "context": [
+        "etec-guarulhos"
+      ],
+      "statement": {
+        "pt": "João estudou Desenvolvimento de Sistemas na Etec de Guarulhos entre fevereiro de 2023 e dezembro de 2025.",
+        "en": "João studied Systems Development at Etec de Guarulhos from February 2023 to December 2025."
+      },
+      "period": {
+        "start": {
+          "year": 2023,
+          "month": 2
+        },
+        "end": {
+          "year": 2025,
+          "month": 12
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "academic"
+    },
+    {
+      "id": "education-fiap-course",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Inteligência Artificial",
+          "en": "Artificial Intelligence"
+        }
+      },
+      "category": "education",
+      "concepts": [
+        "education",
+        "artificial-intelligence"
+      ],
+      "context": [
+        "fiap"
+      ],
+      "statement": {
+        "pt": "O curso listado para João na FIAP é Inteligência Artificial.",
+        "en": "The course listed for João at FIAP is Artificial Intelligence."
+      },
+      "period": {
+        "start": {
+          "year": 2026,
+          "month": 8
+        },
+        "end": {
+          "year": 2028,
+          "month": 6
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "academic"
+    },
+    {
+      "id": "education-fiap-institution",
+      "subject": "joao",
+      "predicate": "studied_at",
+      "object": {
+        "kind": "entity",
+        "entity_id": "fiap",
+        "text": {}
+      },
+      "category": "education",
+      "concepts": [
+        "education",
+        "artificial-intelligence"
+      ],
+      "context": [
+        "fiap"
+      ],
+      "statement": {
+        "pt": "João possui formação em Inteligência Artificial na FIAP listada entre agosto de 2026 e junho de 2028.",
+        "en": "João has an Artificial Intelligence education entry at FIAP listed from August 2026 to June 2028."
+      },
+      "period": {
+        "start": {
+          "year": 2026,
+          "month": 8
+        },
+        "end": {
+          "year": 2028,
+          "month": 6
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "academic"
+    },
+    {
+      "id": "experience-current-aws",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "aws",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "cloud",
+        "infrastructure"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João contribui com a arquitetura AWS da uFind.",
+        "en": "João contributes to uFind's AWS architecture."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-cloudflare",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "cloudflare",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "dns",
+        "proxy",
+        "routing",
+        "infrastructure"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João gerencia configurações de DNS, proxy e roteamento na Cloudflare para separar ambientes de testes e produção.",
+        "en": "João manages DNS, proxy and routing configurations in Cloudflare to separate testing and production environments."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-company",
+      "subject": "joao",
+      "predicate": "works_at",
+      "object": {
+        "kind": "entity",
+        "entity_id": "ufind",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João trabalha na uFind Tecnologia desde junho de 2025.",
+        "en": "João has worked at uFind Tecnologia since June 2025."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-deployment",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "manutenção de deploys automatizados",
+          "en": "maintenance of automated deployments"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "deployment",
+        "automation",
+        "devops"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João atua na manutenção de deploys automatizados na uFind.",
+        "en": "João works on maintaining automated deployments at uFind."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-ecs",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "ecs",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "cloud",
+        "containers"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "Na arquitetura AWS da uFind, João atua com ECS.",
+        "en": "In uFind's AWS architecture, João works with ECS."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-financial-systems",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "sistemas financeiros em produção",
+          "en": "production financial systems"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "financial-systems",
+        "production",
+        "transactional-consistency",
+        "reliability"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "Na uFind, João evolui sistemas financeiros em produção com validações e fluxos rastreáveis, focando consistência transacional e confiabilidade operacional.",
+        "en": "At uFind, João evolves production financial systems with validations and traceable flows, focusing on transactional consistency and operational reliability."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-financial-volume",
+      "subject": "joao",
+      "predicate": "automated",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 1000000,
+        "unit": "BRL/month",
+        "operator": "greater_than"
+      },
+      "category": "achievement",
+      "concepts": [
+        "automation",
+        "financial-systems",
+        "operational-efficiency"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João automatizou fluxos financeiros responsáveis por mais de R$ 1 milhão por mês em movimentações.",
+        "en": "João automated financial flows responsible for more than BRL 1 million per month in transactions."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "experience-current-iam",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "iam",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "cloud",
+        "security"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "Na arquitetura AWS da uFind, João atua com IAM.",
+        "en": "In uFind's AWS architecture, João works with IAM."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-mongodb",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "mongodb",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "database",
+        "data-modeling"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "Na uFind, João modelou dados do mesmo domínio em schemas distintos no MongoDB, isolando estruturas e regras específicas de cada contexto.",
+        "en": "At uFind, João modeled data from the same domain in separate MongoDB schemas, isolating structures and rules for each context."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-operation-time",
+      "subject": "joao",
+      "predicate": "improved",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "operações manuais de dias para minutos",
+          "en": "manual operations from days to minutes"
+        }
+      },
+      "category": "achievement",
+      "concepts": [
+        "automation",
+        "operational-efficiency"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "A automação reduziu operações manuais de dias para minutos.",
+        "en": "The automation reduced manual operations from days to minutes."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "experience-current-role",
+      "subject": "joao",
+      "predicate": "has_role",
+      "object": {
+        "kind": "entity",
+        "entity_id": "role-mid-software-developer",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João atua como Desenvolvedor Pleno na uFind Tecnologia.",
+        "en": "João works as a Mid-level Software Developer at uFind Tecnologia."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-s3",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "s3",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "cloud",
+        "storage"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "Na arquitetura AWS da uFind, João atua com S3.",
+        "en": "In uFind's AWS architecture, João works with S3."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-current-strategy-pattern",
+      "subject": "joao",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "seleção dinâmica de estratégias de processamento utilizando Strategy Pattern",
+          "en": "dynamic processing strategy selection using the Strategy Pattern"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "strategy-pattern",
+        "software-design",
+        "architecture"
+      ],
+      "context": [
+        "ufind"
+      ],
+      "statement": {
+        "pt": "João implementou seleção dinâmica de estratégias de processamento utilizando Strategy Pattern para adaptar fluxos às regras de cada operação.",
+        "en": "João implemented dynamic processing strategy selection using the Strategy Pattern to adapt flows to each operation's rules."
+      },
+      "period": {
+        "start": {
+          "year": 2025,
+          "month": 6
+        },
+        "current": true
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-angular",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "angular",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "frontend",
+        "performance"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João realizou otimizações de performance no frontend em Angular.",
+        "en": "João performed frontend performance optimizations in Angular."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-company",
+      "subject": "joao",
+      "predicate": "worked_at",
+      "object": {
+        "kind": "entity",
+        "entity_id": "representa-online",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João realizou estágio como Desenvolvedor de Sistemas na Representa Online entre junho e agosto de 2024.",
+        "en": "João worked as a Systems Developer Intern at Representa Online from June to August 2024."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-haversine",
+      "subject": "joao",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "busca geoespacial ordenada por proximidade utilizando a fórmula de Haversine",
+          "en": "geospatial search ordered by proximity using the Haversine formula"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "geospatial-search",
+        "search",
+        "algorithms"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João desenvolveu busca geoespacial ordenada por proximidade utilizando a fórmula de Haversine.",
+        "en": "João developed geospatial search ordered by proximity using the Haversine formula."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-jwt",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "jwt",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "authentication",
+        "security"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João contribuiu com fluxos de autenticação JWT.",
+        "en": "João contributed to JWT authentication flows."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-oauth2",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "oauth2",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "authentication",
+        "security"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João contribuiu com fluxos de autenticação OAuth2.",
+        "en": "João contributed to OAuth2 authentication flows."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.8,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-postgresql",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "postgresql",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "database",
+        "search",
+        "full-text-search"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João implementou busca textual utilizando PostgreSQL Full Text Search.",
+        "en": "João implemented text search using PostgreSQL Full Text Search."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-role",
+      "subject": "joao",
+      "predicate": "has_role",
+      "object": {
+        "kind": "entity",
+        "entity_id": "role-systems-developer-intern",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João atuou como Desenvolvedor de Sistemas em estágio na Representa Online.",
+        "en": "João worked as a Systems Developer Intern at Representa Online."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-intern-web-workers",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "web-workers",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "frontend",
+        "concurrency",
+        "performance"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João utilizou Web Workers na geração e download de comprovantes em PDF para evitar o bloqueio da interface.",
+        "en": "João used Web Workers for PDF receipt generation and download to avoid blocking the user interface."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 6
+        },
+        "end": {
+          "year": 2024,
+          "month": 8
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-base44",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "base44",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "data-migration",
+        "artificial-intelligence"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João migrou dados da Base44 para uma base de conhecimento.",
+        "en": "João migrated data from Base44 to a knowledge base."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.75,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-company",
+      "subject": "joao",
+      "predicate": "worked_at",
+      "object": {
+        "kind": "entity",
+        "entity_id": "representa-online",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João trabalhou como Desenvolvedor Júnior na Representa Online entre setembro de 2024 e maio de 2025.",
+        "en": "João worked as a Junior Software Developer at Representa Online from September 2024 to May 2025."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-file-search",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "openai-file-search",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "semantic-search",
+        "retrieval",
+        "artificial-intelligence"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João utilizou File Search para melhorar recuperação semântica e relevância das respostas.",
+        "en": "João used File Search to improve semantic retrieval and answer relevance."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-media-volume",
+      "subject": "joao",
+      "predicate": "processes",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 16,
+        "unit": "GB/flow",
+        "operator": "greater_than"
+      },
+      "category": "achievement",
+      "concepts": [
+        "data-pipelines",
+        "media-processing",
+        "performance"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João desenvolveu pipelines de ingestão e processamento de mídia televisiva capazes de processar cargas superiores a 16 GB por fluxo.",
+        "en": "João developed television media ingestion and processing pipelines capable of handling workloads above 16 GB per flow."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "experience-junior-node",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "nodejs",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "backend",
+        "async-processing"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João estruturou fluxos assíncronos em Node.js.",
+        "en": "João structured asynchronous flows in Node.js."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-role",
+      "subject": "joao",
+      "predicate": "has_role",
+      "object": {
+        "kind": "entity",
+        "entity_id": "role-junior-software-developer",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "professional-experience"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "Na Representa Online, João atuou como Desenvolvedor Júnior.",
+        "en": "At Representa Online, João worked as a Junior Software Developer."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-serverless-ai",
+      "subject": "joao",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Serverless Function stateless para integração entre serviço de IA e frontend Next.js",
+          "en": "stateless Serverless Function integrating an AI service with a Next.js frontend"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "serverless",
+        "stateless",
+        "artificial-intelligence",
+        "integration"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João implementou uma Serverless Function stateless como camada de integração entre um serviço de IA e um frontend em Next.js.",
+        "en": "João implemented a stateless Serverless Function as an integration layer between an AI service and a Next.js frontend."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-streams",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Streams do Node.js",
+          "en": "Node.js Streams"
+        }
+      },
+      "category": "experience",
+      "concepts": [
+        "streams",
+        "data-processing",
+        "memory-efficiency"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João utilizou Streams do Node.js nos fluxos de processamento.",
+        "en": "João used Node.js Streams in processing flows."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-vector-stores",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "openai-vector-stores",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "semantic-search",
+        "retrieval",
+        "artificial-intelligence"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "Na migração da base de conhecimento, João utilizou OpenAI Vector Stores.",
+        "en": "During the knowledge-base migration, João used OpenAI Vector Stores."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "experience-junior-worker-threads",
+      "subject": "joao",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "worker-threads",
+        "text": {}
+      },
+      "category": "experience",
+      "concepts": [
+        "concurrency",
+        "async-processing",
+        "fault-isolation"
+      ],
+      "context": [
+        "representa-online"
+      ],
+      "statement": {
+        "pt": "João utilizou Worker Threads em fluxos assíncronos para melhorar uso de CPU, memória, isolamento de falhas e estabilidade operacional.",
+        "en": "João used Worker Threads in asynchronous flows to improve CPU and memory usage, fault isolation and operational stability."
+      },
+      "period": {
+        "start": {
+          "year": 2024,
+          "month": 9
+        },
+        "end": {
+          "year": 2025,
+          "month": 5
+        }
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "professional"
+    },
+    {
+      "id": "language-english",
+      "subject": "joao",
+      "predicate": "speaks",
+      "object": {
+        "kind": "entity",
+        "entity_id": "english",
+        "text": {}
+      },
+      "category": "language",
+      "concepts": [
+        "language"
+      ],
+      "statement": {
+        "pt": "João possui inglês avançado.",
+        "en": "João has advanced English proficiency."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "language-english-level",
+      "subject": "joao",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Avançado",
+          "en": "Advanced"
+        }
+      },
+      "category": "language",
+      "concepts": [
+        "language"
+      ],
+      "context": [
+        "english"
+      ],
+      "statement": {
+        "pt": "O nível de inglês informado no currículo é avançado.",
+        "en": "The English level listed on the résumé is advanced."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "language-portuguese",
+      "subject": "joao",
+      "predicate": "speaks",
+      "object": {
+        "kind": "entity",
+        "entity_id": "portuguese",
+        "text": {}
+      },
+      "category": "language",
+      "concepts": [
+        "language"
+      ],
+      "statement": {
+        "pt": "João possui português fluente.",
+        "en": "João is fluent in Portuguese."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "language-portuguese-level",
+      "subject": "joao",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Fluente",
+          "en": "Fluent"
+        }
+      },
+      "category": "language",
+      "concepts": [
+        "language",
+        "fluency"
+      ],
+      "context": [
+        "portuguese"
+      ],
+      "statement": {
+        "pt": "O nível de português informado no currículo é fluente.",
+        "en": "The Portuguese level listed on the résumé is fluent."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "profile-email",
+      "subject": "joao",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "joaopdias.dev@gmail.com",
+          "en": "joaopdias.dev@gmail.com"
+        }
+      },
+      "category": "contact",
+      "concepts": [
+        "contact",
+        "email"
+      ],
+      "statement": {
+        "pt": "O e-mail de João é joaopdias.dev@gmail.com.",
+        "en": "João's email address is joaopdias.dev@gmail.com."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "sensitive": true
+    },
+    {
+      "id": "profile-engineering-focus",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "consistência transacional, confiabilidade, performance e eficiência operacional",
+          "en": "transactional consistency, reliability, performance and operational efficiency"
+        }
+      },
+      "category": "profile",
+      "concepts": [
+        "transactional-consistency",
+        "reliability",
+        "performance",
+        "operational-efficiency"
+      ],
+      "statement": {
+        "pt": "Seu trabalho tem foco em consistência transacional, confiabilidade, performance e eficiência operacional.",
+        "en": "His work focuses on transactional consistency, reliability, performance and operational efficiency."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "profile-location",
+      "subject": "joao",
+      "predicate": "located_in",
+      "object": {
+        "kind": "entity",
+        "entity_id": "sao-paulo",
+        "text": {}
+      },
+      "category": "profile",
+      "concepts": [
+        "location"
+      ],
+      "statement": {
+        "pt": "João Paulo Dias Ventura está localizado em São Paulo - SP.",
+        "en": "João Paulo Dias Ventura is located in São Paulo, Brazil."
+      },
+      "importance": 0.7,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "profile-phone",
+      "subject": "joao",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "+55 (11) 93445-3236",
+          "en": "+55 (11) 93445-3236"
+        }
+      },
+      "category": "contact",
+      "concepts": [
+        "contact",
+        "phone"
+      ],
+      "statement": {
+        "pt": "O telefone informado no currículo de João é +55 (11) 93445-3236.",
+        "en": "The phone number listed on João's résumé is +55 (11) 93445-3236."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "sensitive": true
+    },
+    {
+      "id": "profile-summary",
+      "subject": "joao",
+      "predicate": "has_experience",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "sistemas financeiros, processamento assíncrono, pipelines de dados e soluções de Inteligência Artificial",
+          "en": "financial systems, asynchronous processing, data pipelines and Artificial Intelligence solutions"
+        }
+      },
+      "category": "profile",
+      "concepts": [
+        "financial-systems",
+        "async-processing",
+        "data-pipelines",
+        "artificial-intelligence"
+      ],
+      "statement": {
+        "pt": "João possui experiência em sistemas financeiros, processamento assíncrono, pipelines de dados e soluções de Inteligência Artificial.",
+        "en": "João has experience with financial systems, asynchronous processing, data pipelines and Artificial Intelligence solutions."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "project-auronix-angular",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "angular",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "frontend"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Angular.",
+        "en": "Auronix uses Angular."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-async-notifications",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "Redis para eventos e coordenação de notificações assíncronas",
+          "en": "Redis for events and asynchronous notification coordination"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "async-processing",
+        "event-driven",
+        "distributed-systems"
+      ],
+      "statement": {
+        "pt": "O Auronix utiliza Redis para eventos e coordenação de notificações assíncronas.",
+        "en": "Auronix uses Redis for events and asynchronous notification coordination."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-description",
+      "subject": "auronix",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "banco digital",
+          "en": "digital bank"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "financial-systems"
+      ],
+      "statement": {
+        "pt": "Auronix é uma plataforma financeira full stack apresentada como banco digital.",
+        "en": "Auronix is a full-stack financial platform presented as a digital bank."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-distributed",
+      "subject": "auronix",
+      "predicate": "designed",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "backend projetado para execução distribuída",
+          "en": "backend designed for distributed execution"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "distributed-systems",
+        "backend",
+        "scalability"
+      ],
+      "statement": {
+        "pt": "O backend do Auronix foi projetado para execução distribuída.",
+        "en": "Auronix's backend was designed for distributed execution."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-docker",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "docker",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "containerization"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Docker.",
+        "en": "Auronix uses Docker."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-eks",
+      "subject": "auronix",
+      "predicate": "deploys_on",
+      "object": {
+        "kind": "entity",
+        "entity_id": "eks",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "aws",
+        "cloud",
+        "orchestration"
+      ],
+      "statement": {
+        "pt": "A infraestrutura do Auronix utiliza AWS EKS.",
+        "en": "Auronix's infrastructure uses AWS EKS."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-joao",
+      "subject": "joao",
+      "predicate": "worked_on",
+      "object": {
+        "kind": "entity",
+        "entity_id": "auronix",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "financial-systems"
+      ],
+      "context": [
+        "auronix"
+      ],
+      "statement": {
+        "pt": "João apresenta o Auronix como um de seus casos de estudo.",
+        "en": "João presents Auronix as one of his case studies."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-kubernetes",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "kubernetes",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "orchestration"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Kubernetes.",
+        "en": "Auronix uses Kubernetes."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-postgresql",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "postgresql",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "database"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza PostgreSQL.",
+        "en": "Auronix uses PostgreSQL."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-rabbitmq",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "rabbitmq",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "messaging"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza RabbitMQ.",
+        "en": "Auronix uses RabbitMQ."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-redis",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "redis",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "distributed-systems"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Redis.",
+        "en": "Auronix uses Redis."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-spring",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "spring-boot",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "backend"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Spring Boot.",
+        "en": "Auronix uses Spring Boot."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-terraform",
+      "subject": "auronix",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "terraform",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "infrastructure-as-code"
+      ],
+      "statement": {
+        "pt": "Auronix utiliza Terraform.",
+        "en": "Auronix uses Terraform."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-auronix-transfers",
+      "subject": "auronix",
+      "predicate": "demonstrates",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "transferências com consistência transacional, versionamento otimista e ledger auditável",
+          "en": "transfers with transactional consistency, optimistic versioning and an auditable ledger"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "transactional-consistency",
+        "optimistic-locking",
+        "auditability",
+        "financial-systems"
+      ],
+      "statement": {
+        "pt": "O Auronix implementa transferências com consistência transacional, versionamento otimista e ledger auditável.",
+        "en": "Auronix implements transfers with transactional consistency, optimistic versioning and an auditable ledger."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-benchmark-file-size",
+      "subject": "ggcompress",
+      "predicate": "processes",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 9.77,
+        "unit": "GB",
+        "operator": "exact"
+      },
+      "category": "achievement",
+      "concepts": [
+        "performance",
+        "benchmark"
+      ],
+      "statement": {
+        "pt": "O benchmark de 1,23 GB/s foi realizado com arquivos de 9,77 GB.",
+        "en": "The 1.23 GB/s benchmark used 9.77 GB files."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "project-ggcompress-checksum",
+      "subject": "ggcompress",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "checksum por chunk",
+          "en": "per-chunk checksum"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "data-integrity",
+        "checksum",
+        "reliability"
+      ],
+      "statement": {
+        "pt": "O GGCompress implementa checksum por chunk.",
+        "en": "GGCompress implements a checksum for each chunk."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-concurrency",
+      "subject": "ggcompress",
+      "predicate": "demonstrates",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "processamento concorrente",
+          "en": "concurrent processing"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "concurrency",
+        "performance"
+      ],
+      "statement": {
+        "pt": "O GGCompress é orientado a processamento concorrente.",
+        "en": "GGCompress is designed around concurrent processing."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-format",
+      "subject": "ggcompress",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "formato versionado .ggc com manifesto e indexação por chunks",
+          "en": "versioned .ggc format with manifest and chunk indexing"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "file-format",
+        "chunking",
+        "data-integrity"
+      ],
+      "statement": {
+        "pt": "O GGCompress utiliza um formato versionado .ggc com manifesto e indexação por chunks.",
+        "en": "GGCompress uses a versioned .ggc format with a manifest and chunk indexing."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-go",
+      "subject": "ggcompress",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "go",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "backend",
+        "concurrency",
+        "performance"
+      ],
+      "statement": {
+        "pt": "O GGCompress é uma engine desenvolvida em Go.",
+        "en": "GGCompress is an engine developed in Go."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-goroutines",
+      "subject": "ggcompress",
+      "predicate": "uses",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "goroutines com escrita ordenada",
+          "en": "goroutines with ordered writes"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "concurrency",
+        "goroutines",
+        "ordered-processing"
+      ],
+      "statement": {
+        "pt": "O GGCompress utiliza goroutines e preserva escrita ordenada.",
+        "en": "GGCompress uses goroutines while preserving ordered writes."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-integrity",
+      "subject": "ggcompress",
+      "predicate": "demonstrates",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "integridade determinística",
+          "en": "deterministic integrity"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "data-integrity",
+        "reliability"
+      ],
+      "statement": {
+        "pt": "O GGCompress foi desenvolvido com foco em integridade determinística.",
+        "en": "GGCompress was developed with a focus on deterministic integrity."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-joao",
+      "subject": "joao",
+      "predicate": "worked_on",
+      "object": {
+        "kind": "entity",
+        "entity_id": "ggcompress",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "compression",
+        "concurrency",
+        "performance"
+      ],
+      "context": [
+        "ggcompress"
+      ],
+      "statement": {
+        "pt": "João apresenta o GGCompress como um de seus casos de estudo.",
+        "en": "João presents GGCompress as one of his case studies."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-purpose",
+      "subject": "ggcompress",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "engine de compressão e arquivamento",
+          "en": "compression and archiving engine"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "compression",
+        "file-processing"
+      ],
+      "statement": {
+        "pt": "GGCompress é uma engine de compressão e arquivamento.",
+        "en": "GGCompress is a compression and archiving engine."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-safe-extraction",
+      "subject": "ggcompress",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "extração segura com operações atômicas e isolamento temporário",
+          "en": "safe extraction using atomic operations and temporary isolation"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "reliability",
+        "data-integrity",
+        "atomicity",
+        "safe-extraction"
+      ],
+      "statement": {
+        "pt": "O GGCompress implementa extração segura com operações atômicas e isolamento temporário.",
+        "en": "GGCompress implements safe extraction with atomic operations and temporary isolation."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-sha256",
+      "subject": "ggcompress",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "sha256",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "data-integrity",
+        "checksum",
+        "reliability"
+      ],
+      "statement": {
+        "pt": "O GGCompress realiza verificação global utilizando SHA-256.",
+        "en": "GGCompress performs global verification using SHA-256."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-ggcompress-throughput",
+      "subject": "ggcompress",
+      "predicate": "achieved",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 1.23,
+        "unit": "GB/s",
+        "operator": "up_to"
+      },
+      "category": "achievement",
+      "concepts": [
+        "performance",
+        "benchmark",
+        "throughput",
+        "concurrency"
+      ],
+      "statement": {
+        "pt": "O GGCompress atingiu throughput de até 1,23 GB/s em benchmarks.",
+        "en": "GGCompress reached throughput of up to 1.23 GB/s in benchmarks."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "project-vox-angular",
+      "subject": "vox",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "angular",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "frontend"
+      ],
+      "statement": {
+        "pt": "Vox utiliza Angular.",
+        "en": "Vox uses Angular."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-description",
+      "subject": "vox",
+      "predicate": "is",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "plataforma eleitoral multiplataforma",
+          "en": "cross-platform electoral platform"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "electoral-system",
+        "cross-platform"
+      ],
+      "statement": {
+        "pt": "Vox é uma plataforma eleitoral para desktop e dispositivos móveis.",
+        "en": "Vox is an electoral platform for desktop and mobile devices."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-java",
+      "subject": "vox",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "java",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "backend"
+      ],
+      "statement": {
+        "pt": "Vox utiliza Java.",
+        "en": "Vox uses Java."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-joao",
+      "subject": "joao",
+      "predicate": "worked_on",
+      "object": {
+        "kind": "entity",
+        "entity_id": "vox",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "electoral-system"
+      ],
+      "context": [
+        "vox"
+      ],
+      "statement": {
+        "pt": "João apresenta o Vox como um de seus casos de estudo.",
+        "en": "João presents Vox as one of his case studies."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-performance",
+      "subject": "vox",
+      "predicate": "designed",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "baixo consumo de recursos, inicialização rápida e desempenho",
+          "en": "low resource consumption, fast startup and performance"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "performance",
+        "resource-efficiency"
+      ],
+      "statement": {
+        "pt": "O Vox prioriza baixo consumo de recursos, inicialização rápida e desempenho.",
+        "en": "Vox prioritizes low resource consumption, fast startup and performance."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-postgresql",
+      "subject": "vox",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "postgresql",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "database"
+      ],
+      "statement": {
+        "pt": "Vox utiliza PostgreSQL.",
+        "en": "Vox uses PostgreSQL."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-spring",
+      "subject": "vox",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "spring-boot",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "backend"
+      ],
+      "statement": {
+        "pt": "Vox utiliza Spring Boot.",
+        "en": "Vox uses Spring Boot."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-tauri",
+      "subject": "vox",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "tauri",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "cross-platform"
+      ],
+      "statement": {
+        "pt": "Vox utiliza Tauri.",
+        "en": "Vox uses Tauri."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-vote-integrity",
+      "subject": "vox",
+      "predicate": "demonstrates",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "integridade, consistência e persistência segura dos votos",
+          "en": "integrity, consistency and secure vote persistence"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "data-integrity",
+        "consistency",
+        "secure-persistence"
+      ],
+      "statement": {
+        "pt": "O backend do Vox utiliza PostgreSQL para garantir integridade, consistência e persistência segura dos votos.",
+        "en": "Vox's backend uses PostgreSQL to ensure integrity, consistency and secure persistence of votes."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-vox-voters",
+      "subject": "vox",
+      "predicate": "achieved",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 500,
+        "unit": "voters",
+        "operator": "greater_than"
+      },
+      "category": "achievement",
+      "concepts": [
+        "usage",
+        "real-world-use"
+      ],
+      "context": [
+        "etec-guarulhos"
+      ],
+      "statement": {
+        "pt": "O Vox foi utilizado por mais de 500 eleitores em uma eleição realizada na Etec de Guarulhos.",
+        "en": "Vox was used by more than 500 voters in an election held at Etec de Guarulhos."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "project-xtube-ffmpeg",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "ffmpeg",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "media-processing"
+      ],
+      "statement": {
+        "pt": "X Tube utiliza FFmpeg.",
+        "en": "X Tube uses FFmpeg."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-flow-design",
+      "subject": "joao",
+      "predicate": "designed",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "fluxo de upload, processamento e entrega",
+          "en": "upload, processing and delivery flow"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "architecture",
+        "streaming",
+        "media-processing"
+      ],
+      "context": [
+        "x-tube"
+      ],
+      "statement": {
+        "pt": "No X Tube, João participou do desenho do fluxo de upload, processamento e entrega.",
+        "en": "On X Tube, João worked on the design of the upload, processing and delivery flow."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-go",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "go",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "backend",
+        "media-processing",
+        "performance"
+      ],
+      "statement": {
+        "pt": "O serviço de processamento do X Tube foi desenvolvido em Go.",
+        "en": "X Tube's processing service was developed in Go."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-joao",
+      "subject": "joao",
+      "predicate": "worked_on",
+      "object": {
+        "kind": "entity",
+        "entity_id": "x-tube",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "streaming",
+        "media-processing"
+      ],
+      "context": [
+        "x-tube"
+      ],
+      "statement": {
+        "pt": "João apresenta o X Tube como um de seus casos de estudo.",
+        "en": "João presents X Tube as one of his case studies."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-kafka",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "kafka",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "event-driven"
+      ],
+      "statement": {
+        "pt": "X Tube utiliza Kafka.",
+        "en": "X Tube uses Kafka."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-leadership",
+      "subject": "joao",
+      "predicate": "led",
+      "object": {
+        "kind": "entity",
+        "entity_id": "x-tube",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "leadership",
+        "architecture",
+        "teamwork"
+      ],
+      "context": [
+        "x-tube"
+      ],
+      "statement": {
+        "pt": "João exerceu liderança técnica em uma equipe de três desenvolvedores no X Tube.",
+        "en": "João provided technical leadership for a three-developer team on X Tube."
+      },
+      "importance": 1,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-progress-events",
+      "subject": "x-tube",
+      "predicate": "implemented",
+      "object": {
+        "kind": "text",
+        "text": {
+          "pt": "publicação de dezenas de eventos de progresso por vídeo via Kafka",
+          "en": "publication of dozens of progress events per video through Kafka"
+        }
+      },
+      "category": "project",
+      "concepts": [
+        "event-driven",
+        "messaging",
+        "observability"
+      ],
+      "statement": {
+        "pt": "O X Tube publica dezenas de eventos de progresso por vídeo via Kafka durante o processamento.",
+        "en": "X Tube publishes dozens of progress events per video through Kafka during processing."
+      },
+      "importance": 0.95,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-prometheus",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "prometheus",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "observability"
+      ],
+      "statement": {
+        "pt": "X Tube utiliza Prometheus.",
+        "en": "X Tube uses Prometheus."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-s3",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "s3",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "storage"
+      ],
+      "statement": {
+        "pt": "X Tube utiliza S3.",
+        "en": "X Tube uses S3."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-sqs",
+      "subject": "x-tube",
+      "predicate": "uses",
+      "object": {
+        "kind": "entity",
+        "entity_id": "sqs",
+        "text": {}
+      },
+      "category": "project",
+      "concepts": [
+        "async-processing"
+      ],
+      "statement": {
+        "pt": "X Tube utiliza SQS.",
+        "en": "X Tube uses SQS."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "project-xtube-team-size",
+      "subject": "x-tube",
+      "predicate": "is",
+      "object": {
+        "kind": "number",
+        "text": {},
+        "number": 3,
+        "unit": "developers",
+        "operator": "exact"
+      },
+      "category": "project",
+      "concepts": [
+        "leadership",
+        "teamwork"
+      ],
+      "statement": {
+        "pt": "A equipe do X Tube descrita no currículo era composta por três desenvolvedores.",
+        "en": "The X Tube team described in the résumé consisted of three developers."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026",
+      "experience_kind": "personal_project"
+    },
+    {
+      "id": "skill-angular",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "angular",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "framework",
+        "frontend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Angular.",
+        "en": "João has experience with Angular."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-aws",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "aws",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "cloud",
+        "aws"
+      ],
+      "statement": {
+        "pt": "João possui experiência com AWS.",
+        "en": "João has experience with AWS."
+      },
+      "importance": 0.9,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-docker",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "docker",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "devops"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Docker.",
+        "en": "João has experience with Docker."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-go",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "go",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "programming-language",
+        "backend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Go.",
+        "en": "João has experience with Go."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-java",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "java",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "programming-language",
+        "backend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Java.",
+        "en": "João has experience with Java."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-javascript",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "javascript",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "programming-language",
+        "frontend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com JavaScript.",
+        "en": "João has experience with JavaScript."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-kafka",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "kafka",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "messaging"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Kafka.",
+        "en": "João has experience with Kafka."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-kubernetes",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "kubernetes",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "orchestration"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Kubernetes.",
+        "en": "João has experience with Kubernetes."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-mongodb",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "mongodb",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "database"
+      ],
+      "statement": {
+        "pt": "João possui experiência com MongoDB.",
+        "en": "João has experience with MongoDB."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-nestjs",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "nestjs",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "framework",
+        "backend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com NestJS.",
+        "en": "João has experience with NestJS."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-nextjs",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "nextjs",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "framework",
+        "frontend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Next.js.",
+        "en": "João has experience with Next.js."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-nodejs",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "nodejs",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "runtime",
+        "backend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Node.js.",
+        "en": "João has experience with Node.js."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-postgresql",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "postgresql",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "database"
+      ],
+      "statement": {
+        "pt": "João possui experiência com PostgreSQL.",
+        "en": "João has experience with PostgreSQL."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-rabbitmq",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "rabbitmq",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "messaging"
+      ],
+      "statement": {
+        "pt": "João possui experiência com RabbitMQ.",
+        "en": "João has experience with RabbitMQ."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-react",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "react",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "framework",
+        "frontend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com React.",
+        "en": "João has experience with React."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-redis",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "redis",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "database"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Redis.",
+        "en": "João has experience with Redis."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-spring-boot",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "spring-boot",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "framework",
+        "backend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Spring Boot.",
+        "en": "João has experience with Spring Boot."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-sqs",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "sqs",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "messaging"
+      ],
+      "statement": {
+        "pt": "João possui experiência com SQS.",
+        "en": "João has experience with SQS."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-terraform",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "terraform",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "infrastructure-as-code"
+      ],
+      "statement": {
+        "pt": "João possui experiência com Terraform.",
+        "en": "João has experience with Terraform."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    },
+    {
+      "id": "skill-typescript",
+      "subject": "joao",
+      "predicate": "has_skill",
+      "object": {
+        "kind": "entity",
+        "entity_id": "typescript",
+        "text": {}
+      },
+      "category": "skill",
+      "concepts": [
+        "programming-language",
+        "frontend"
+      ],
+      "statement": {
+        "pt": "João possui experiência com TypeScript.",
+        "en": "João has experience with TypeScript."
+      },
+      "importance": 0.85,
+      "source": "cv-joao-paulo-2026"
+    }
+  ],
+  "sources": [
+    {
+      "id": "cv-joao-paulo-2026",
+      "kind": "resume"
+    }
+  ]
+}

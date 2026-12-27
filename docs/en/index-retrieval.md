@@ -4,7 +4,11 @@
 
 `internal/index` builds one Portuguese and one English document per fact. Documents have weighted fields: `statement`, `subject`, `object`, `concept`, `context`, `predicate`, and `category`. The index stores postings, document frequencies, vocabulary, n-gram term maps, average document lengths, average field lengths, and structural indexes by subject, entity, concept, category, and context.
 
-`retrieval.HybridRetriever.Search` runs four retrievers independently: lexical, entity, concept, and fuzzy. Returning separate rankings preserves source evidence for ranking and confidence.
+`retrieval.HybridRetriever.Search` runs lexical, entity, concept, fuzzy, and vector retrievers independently. Returning separate rankings preserves source evidence for fusion and evaluation. The vector index embeds the Portuguese and English statements once during service initialization. `ModeLexical`, `ModeVector`, and `ModeHybrid` let the benchmark compare those paths on identical cases.
+
+The default `feature-hash-token-v1` embedder hashes local tokens and bigrams into normalized vectors. It is a small, deterministic feature baseline rather than a pretrained semantic model. It makes no network calls. `Embedder` is the model boundary; an optional OpenAI-compatible batch embedder can be configured with `AI_AGENT_EMBEDDING_API_KEY`, `AI_AGENT_EMBEDDING_MODEL`, and optional `AI_AGENT_EMBEDDING_ENDPOINT`. External index construction and query embedding have bounded timeouts. Contact facts are excluded from the vector index. An embedding error omits vector candidates; hybrid retrieval retains its deterministic lexical, entity, concept, and fuzzy rankings. The current local index is versioned as `profile-v1/feature-hash-token-v1`.
+
+The held-out evaluation did not show a retrieval improvement from vector-only over lexical-only. See [evaluation results](./evaluation-testing.md) before making any quality claim. Local hashing has no model hosting cost. An external embedder sends query text and non-sensitive indexed profile statements off host and adds provider latency and billing; the benchmark records external embedding use and does not estimate its cost.
 
 Lexical retrieval uses BM25F. The core term contribution is:
 

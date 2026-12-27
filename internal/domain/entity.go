@@ -18,10 +18,10 @@ const (
 )
 
 type Entity struct {
-	ID      EntityID
-	Type    EntityType
-	Name    LocalizedText
-	Aliases map[Language][]string
+	ID      EntityID              `json:"id"`
+	Type    EntityType            `json:"type"`
+	Name    LocalizedText         `json:"name"`
+	Aliases map[Language][]string `json:"aliases,omitempty"`
 }
 
 func (e Entity) Label(language Language) string {

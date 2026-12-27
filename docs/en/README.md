@@ -1,8 +1,8 @@
 # AI Agent Documentation
 
-[Index](./README.md) | [Português](../pt/README.md)
+[Português](../pt/README.md) | [Project README](../../README.md)
 
-Technical documentation for `ai-agent`, a deterministic Go agent. The project has no LLM path, no external API path, no external embeddings, and no conversation state.
+`ai-agent` is a bilingual Go Q&A agent whose only user-facing purpose is to answer questions about João Paulo Dias using verified profile facts. It does not provide general-purpose answers or external search.
 
 ## Map
 
@@ -17,18 +17,30 @@ Technical documentation for `ai-agent`, a deterministic Go agent. The project ha
 - [Confidence](./confidence.md)
 - [Agent, CLI, and HTTP](./interfaces.md)
 - [Evaluation and Testing](./evaluation-testing.md)
-- [Mathematics](./mathematics.md)`n- [Mathematics and Invariants](./mathematics-invariants.md)
+- [Mathematics](./mathematics.md)
+- [Mathematics and Invariants](./mathematics-invariants.md)
 
 ```mermaid
 flowchart LR
-  Q[Question] --> QA[Query]
-  QA --> RT[Retrieval]
-  RT --> RK[Ranking]
-  RK --> RS[Reasoning]
-  RS --> PL[Planning]
-  PL --> MT[Materialize]
-  MT --> GN[Generation]
-  GN --> CF[Confidence]
-  CF --> AN[Answer]
+  Q[Question] --> QA[Scope and query analysis]
+  QA --> R[Lexical, entity, concept, vector retrieval]
+  R --> F[Candidate fusion and ranking]
+  F --> E[Evidence sufficiency]
+  E --> G[Deterministic or constrained generation]
+  G --> V[Evidence ID validation]
+  V --> A[Grounded answer or abstention]
 ```
+
+## Quick start
+
+```bash
+go run ./cmd/ai-agent
+go run ./cmd/ai-agent-http
+go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev.json
+go run ./cmd/evaluate -split test -out /tmp/ai-agent-test.json
+go test ./...
+go test -race ./...
+```
+
+The first interactive example is `Ele sabe Go?`; `Ele sabe Rust?` demonstrates abstention. CLI answers show fact IDs and selected source statements. HTTP returns the same evidence through `POST /ask`.
 

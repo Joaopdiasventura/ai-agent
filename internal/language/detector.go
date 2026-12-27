@@ -32,6 +32,8 @@ var portugueseMarkers = map[string]float64{
 	"utilizou":      2,
 	"utiliza":       1.5,
 	"desenvolveu":   2,
+	"desconsidere":  2,
+	"escreva":       2,
 	"implementou":   2,
 	"criou":         2,
 	"projeto":       1.5,

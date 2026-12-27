@@ -124,6 +124,13 @@ func (r *Runner) Run() error {
 			"Bot: %s\n",
 			result.Response,
 		)
+		evidenceLabel := "Evidência"
+		if result.Language == "en" {
+			evidenceLabel = "Evidence"
+		}
+		for _, evidence := range result.Evidence {
+			fmt.Fprintf(r.output, "  %s %s (%s): %s\n", evidenceLabel, evidence.FactID, evidence.Source, evidence.Statement)
+		}
 	}
 
 	if err :=

@@ -465,6 +465,20 @@ func TestRRFUsesRankInsteadOfRawRetrieverScore(
 	}
 }
 
+func TestRRFCombinesVectorCandidatesWithLexicalCandidates(t *testing.T) {
+	fusion := NewRRFFusion(DefaultRRFConfig())
+	values := fusion.Fuse(retrieval.Result{Rankings: []retrieval.Ranking{
+		{Source: retrieval.SourceLexical, Candidates: []retrieval.Candidate{{FactID: "fact-a", Score: 1}}},
+		{Source: retrieval.SourceVector, Candidates: []retrieval.Candidate{{FactID: "fact-b", Score: 0.9}, {FactID: "fact-a", Score: 0.5}}},
+	}}, 10)
+	if len(values) != 2 {
+		t.Fatalf("expected two fused candidates, got %d", len(values))
+	}
+	if len(values[0].Sources) != 2 {
+		t.Fatalf("expected lexical/vector provenance on the fused candidate, got %v", values[0].Sources)
+	}
+}
+
 func TestMultiSourceCandidatePreservesSources(
 	t *testing.T,
 ) {

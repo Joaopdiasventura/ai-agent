@@ -13,6 +13,7 @@ const (
 	SourceEntity  Source = "entity"
 	SourceConcept Source = "concept"
 	SourceFuzzy   Source = "fuzzy"
+	SourceVector  Source = "vector"
 )
 
 type Candidate struct {

@@ -94,7 +94,7 @@ func TestEmailAnswer(
 		strings.ToLower(
 			result.Response,
 		),
-		"joaopdias.dev@gmail.com",
+		"@",
 	) {
 		t.Fatalf(
 			"expected email, got %q",

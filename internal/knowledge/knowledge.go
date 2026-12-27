@@ -1,8 +1,13 @@
 package knowledge
 
 import (
+	"bytes"
+	_ "embed"
+	"encoding/json"
 	"fmt"
+	"io"
 	"sort"
+	"strings"
 
 	"ai-agent/internal/domain"
 )
@@ -12,15 +17,73 @@ type Knowledge struct {
 	facts    map[domain.FactID]domain.Fact
 }
 
+type profileFile struct {
+	Version  string          `json:"version"`
+	Sources  []SourceRecord  `json:"sources"`
+	Entities []domain.Entity `json:"entities"`
+	Facts    []domain.Fact   `json:"facts"`
+}
+
+type SourceRecord struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+}
+
+//go:embed data/profile.json
+var profileJSON []byte
+
 func New() (*Knowledge, error) {
-	entityList := allEntities()
-	factList := allFacts()
+	return NewFromJSON(profileJSON)
+}
 
-	entities := make(map[domain.EntityID]domain.Entity, len(entityList))
+func NewFromJSON(data []byte) (*Knowledge, error) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	var profile profileFile
+	if err := decoder.Decode(&profile); err != nil {
+		return nil, fmt.Errorf("decode profile knowledge: %w", err)
+	}
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		return nil, fmt.Errorf("decode profile knowledge: expected one JSON value")
+	}
+	if profile.Version != "profile-v1" {
+		return nil, fmt.Errorf("unsupported profile schema version %q", profile.Version)
+	}
+	if len(profile.Entities) == 0 || len(profile.Facts) == 0 {
+		return nil, fmt.Errorf("profile schema requires entities and facts")
+	}
+	sources := make(map[string]struct{}, len(profile.Sources))
+	for _, source := range profile.Sources {
+		if !stableID(source.ID) || source.Kind != "resume" {
+			return nil, fmt.Errorf("source id and kind are required")
+		}
+		if _, exists := sources[source.ID]; exists {
+			return nil, fmt.Errorf("duplicated source id: %s", source.ID)
+		}
+		sources[source.ID] = struct{}{}
+	}
 
-	for _, entity := range entityList {
-		if entity.ID == "" {
+	entities := make(map[domain.EntityID]domain.Entity, len(profile.Entities))
+
+	for _, entity := range profile.Entities {
+		if !stableID(string(entity.ID)) {
 			return nil, fmt.Errorf("entity id is required")
+		}
+		if !validEntityType(entity.Type) {
+			return nil, fmt.Errorf("entity %s has invalid type", entity.ID)
+		}
+		if strings.TrimSpace(entity.Name.PT) == "" || strings.TrimSpace(entity.Name.EN) == "" {
+			return nil, fmt.Errorf("entity %s requires Portuguese and English names", entity.ID)
+		}
+		for lang, aliases := range entity.Aliases {
+			if lang != domain.LanguageUnknown && !lang.IsSupported() {
+				return nil, fmt.Errorf("entity %s has unsupported alias language %q", entity.ID, lang)
+			}
+			for _, alias := range aliases {
+				if strings.TrimSpace(alias) == "" {
+					return nil, fmt.Errorf("entity %s has an empty alias", entity.ID)
+				}
+			}
 		}
 
 		if _, exists := entities[entity.ID]; exists {
@@ -33,9 +96,15 @@ func New() (*Knowledge, error) {
 		entities[entity.ID] = entity
 	}
 
-	facts := make(map[domain.FactID]domain.Fact, len(factList))
+	facts := make(map[domain.FactID]domain.Fact, len(profile.Facts))
 
-	for _, fact := range factList {
+	for _, fact := range profile.Facts {
+		if !stableID(string(fact.ID)) {
+			return nil, fmt.Errorf("fact id %q is invalid", fact.ID)
+		}
+		if !validCategory(fact.Category) || !validRelation(fact.Predicate) {
+			return nil, fmt.Errorf("fact %s has invalid category or predicate", fact.ID)
+		}
 		if err := fact.Validate(); err != nil {
 			return nil, fmt.Errorf(
 				"invalid fact %s: %w",
@@ -44,11 +113,14 @@ func New() (*Knowledge, error) {
 			)
 		}
 
-		if fact.Source == "" {
+		if strings.TrimSpace(fact.Source) == "" {
 			return nil, fmt.Errorf(
 				"fact %s has no source",
 				fact.ID,
 			)
+		}
+		if _, exists := sources[fact.Source]; !exists {
+			return nil, fmt.Errorf("fact %s references unknown source %s", fact.ID, fact.Source)
 		}
 
 		if _, exists := facts[fact.ID]; exists {
@@ -95,27 +167,125 @@ func New() (*Knowledge, error) {
 			}
 		}
 
-		if fact.Statement.PT == "" {
+		if strings.TrimSpace(fact.Statement.PT) == "" {
 			return nil, fmt.Errorf(
 				"fact %s has no portuguese statement",
 				fact.ID,
 			)
 		}
 
-		if fact.Statement.EN == "" {
+		if strings.TrimSpace(fact.Statement.EN) == "" {
 			return nil, fmt.Errorf(
 				"fact %s has no english statement",
 				fact.ID,
 			)
 		}
+		if fact.Object.Kind == domain.FactObjectText && (strings.TrimSpace(fact.Object.Text.PT) == "" || strings.TrimSpace(fact.Object.Text.EN) == "") {
+			return nil, fmt.Errorf("fact %s requires Portuguese and English object text", fact.ID)
+		}
 
+		if err := validateCategoryKind(fact); err != nil {
+			return nil, fmt.Errorf("invalid fact %s: %w", fact.ID, err)
+		}
 		facts[fact.ID] = fact
+	}
+	if err := validateContradictions(profile.Facts); err != nil {
+		return nil, err
 	}
 
 	return &Knowledge{
 		entities: entities,
 		facts:    facts,
 	}, nil
+}
+
+func stableID(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-') {
+			return false
+		}
+	}
+	return value[0] != '-' && value[len(value)-1] != '-'
+}
+
+func validEntityType(value domain.EntityType) bool {
+	switch value {
+	case domain.EntityTypePerson, domain.EntityTypeCompany, domain.EntityTypeProject, domain.EntityTypeTechnology, domain.EntityTypeInstitution, domain.EntityTypeCertification, domain.EntityTypeRole, domain.EntityTypeLocation, domain.EntityTypeLanguage:
+		return true
+	default:
+		return false
+	}
+}
+
+func validCategory(value domain.FactCategory) bool {
+	switch value {
+	case domain.FactCategoryProfile, domain.FactCategorySkill, domain.FactCategoryExperience, domain.FactCategoryProject, domain.FactCategoryEducation, domain.FactCategoryCertification, domain.FactCategoryLanguage, domain.FactCategoryContact, domain.FactCategoryAchievement:
+		return true
+	default:
+		return false
+	}
+}
+
+func validRelation(value domain.Relation) bool {
+	switch value {
+	case domain.RelationIs, domain.RelationWorksAt, domain.RelationWorkedAt, domain.RelationHasRole, domain.RelationCreated, domain.RelationWorkedOn, domain.RelationLed, domain.RelationUses, domain.RelationBuiltWith, domain.RelationDemonstrates, domain.RelationImplemented, domain.RelationDeveloped, domain.RelationDesigned, domain.RelationProcesses, domain.RelationStoresIn, domain.RelationDeploysOn, domain.RelationIntegratesWith, domain.RelationImproved, domain.RelationAutomated, domain.RelationAchieved, domain.RelationStudiedAt, domain.RelationCertifiedIn, domain.RelationSpeaks, domain.RelationLocatedIn, domain.RelationHasSkill, domain.RelationHasExperience:
+		return true
+	default:
+		return false
+	}
+}
+
+func validateCategoryKind(fact domain.Fact) error {
+	want := map[domain.FactCategory]domain.ExperienceKind{
+		domain.FactCategoryExperience: domain.ExperienceKindProfessional,
+		domain.FactCategoryProject:    domain.ExperienceKindPersonalProject,
+		domain.FactCategoryEducation:  domain.ExperienceKindAcademic,
+	}[fact.Category]
+	if want != "" && fact.ExperienceKind != want {
+		return fmt.Errorf("category %q requires experience_kind %q", fact.Category, want)
+	}
+	if want == "" && fact.ExperienceKind != "" {
+		return fmt.Errorf("experience_kind is not valid for category %q", fact.Category)
+	}
+	return nil
+}
+
+func validateContradictions(facts []domain.Fact) error {
+	for i, left := range facts {
+		if left.Predicate != domain.RelationLocatedIn && left.Predicate != domain.RelationHasRole {
+			continue
+		}
+		for _, right := range facts[i+1:] {
+			if left.Subject != right.Subject || left.Predicate != right.Predicate || objectKey(left.Object) == objectKey(right.Object) {
+				continue
+			}
+			if !periodsOverlap(left.Period, right.Period) {
+				continue
+			}
+			return fmt.Errorf("contradictory facts %s and %s: overlapping %s values for %s", left.ID, right.ID, left.Predicate, left.Subject)
+		}
+	}
+	return nil
+}
+
+func objectKey(object domain.FactObject) string {
+	return fmt.Sprintf("%s|%s|%s|%g|%t|%s", object.Kind, object.EntityID, object.Text.PT, object.Number, object.Boolean, object.Unit)
+}
+
+func periodsOverlap(left, right *domain.Period) bool {
+	if left == nil || right == nil {
+		return true
+	}
+	if left.End != nil && right.Start != nil && left.End.Before(*right.Start) {
+		return false
+	}
+	if right.End != nil && left.Start != nil && right.End.Before(*left.Start) {
+		return false
+	}
+	return true
 }
 
 func (k *Knowledge) Entity(id domain.EntityID) (domain.Entity, bool) {

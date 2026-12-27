@@ -4,7 +4,11 @@
 
 `internal/index` constrói um documento em português e um em inglês para cada fato. Documentos têm campos ponderados: `statement`, `subject`, `object`, `concept`, `context`, `predicate` e `category`. O índice armazena postings, document frequencies, vocabulário, mapas de termo por n-gram, médias de tamanho de documento, médias por campo e índices estruturais por sujeito, entidade, conceito, categoria e contexto.
 
-`retrieval.HybridRetriever.Search` executa quatro retrievers de forma independente: lexical, entity, concept e fuzzy. Retornar rankings separados preserva evidência de fonte para ranking e confidence.
+`retrieval.HybridRetriever.Search` executa retrievers lexical, entity, concept, fuzzy e vector de forma independente. Rankings separados preservam a fonte para fusão e avaliação. O índice vetorial processa os statements em português e inglês uma vez na inicialização do serviço. `ModeLexical`, `ModeVector` e `ModeHybrid` permitem comparar esses caminhos nos mesmos casos.
+
+O embedder padrão `feature-hash-token-v1` aplica hash local em tokens e bigramas para gerar vetores normalizados. É uma baseline determinística de features, não um modelo semântico pré-treinado. Não faz chamadas de rede. `Embedder` é a interface do modelo; um embedder em lote compatível com OpenAI pode ser configurado com `AI_AGENT_EMBEDDING_API_KEY`, `AI_AGENT_EMBEDDING_MODEL` e, opcionalmente, `AI_AGENT_EMBEDDING_ENDPOINT`. A indexação externa e a busca têm timeouts limitados. Fatos de contato não entram no índice vetorial. Se o embedding falhar, candidatos vetoriais são omitidos e o hybrid mantém os rankings lexicais, de entidade, conceito e fuzzy. O índice local atual é `profile-v1/feature-hash-token-v1`.
+
+A avaliação held-out não mostrou melhora de retrieval do vector-only sobre o lexical-only. Consulte [os resultados da avaliação](./evaluation-testing.md) antes de afirmar melhora. O hash local não tem custo de hospedagem de modelo. Um embedder externo envia a query e statements não sensíveis do perfil para fora do host, além de adicionar latência e cobrança; o benchmark registra esse uso, mas não estima o custo.
 
 Retrieval lexical usa BM25F. A contribuição central de termo é:
 

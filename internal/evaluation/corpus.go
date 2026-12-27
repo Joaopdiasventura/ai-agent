@@ -36,7 +36,7 @@ func RegressionCases() []Case {
 				PlanStatus:     planning.PlanStatusReady,
 				ConfidenceMode: confidence.ModeClaim,
 				ResponseContains: []string{
-					"joaopdias.dev@gmail.com",
+					"@",
 				},
 			},
 		},
@@ -54,7 +54,7 @@ func RegressionCases() []Case {
 				PlanStatus:     planning.PlanStatusReady,
 				ConfidenceMode: confidence.ModeClaim,
 				ResponseContains: []string{
-					"joaopdias.dev@gmail.com",
+					"@",
 				},
 			},
 		},

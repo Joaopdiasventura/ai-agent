@@ -40,4 +40,8 @@ Onde $B_{\operatorname{category}}=0.08$ para uma nova categoria, $B_{\operatorna
 
 Generation tem realizers para cada tipo de plano e suporta português e inglês. Idioma unknown cai para inglês. `joinSentences` deduplica frases completas; `joinNatural` deduplica labels de entidade e junta com `e` ou `and`.
 
+`ConstrainedGenerator` é o wrapper neutro de provider em torno do generator determinístico. Quando configurado, o provider recebe apenas a pergunta e as evidências do plano no idioma da resposta. Ele deve retornar JSON com resposta, idioma e claims com IDs de fatos. O validator exige que cada ID esteja entre os fatos selecionados, que cada claim apareça no texto da evidência citada e que a resposta completa seja igual às claims validadas. JSON inválido, texto sem suporte, timeout ou falha do provider acionam a geração determinística. Essa checagem extrativa é conservadora e pode rejeitar paráfrases naturais.
+
+Fatos de contato são marcados como sensíveis. Ficam fora da evidência enviada ao provider, exceto quando a intenção da pergunta é contato. Sem credenciais/modelo configurados, chamadas ao provider ficam desativadas. Se configurado, a pergunta e a evidência selecionada saem do processo local; o app não registra esses dados em logs.
+
 Para abstenção, generation produz uma explicação interna para debug. O `Answer` público ainda retorna sem resposta porque o gate público acontece em `agent.executionHasResponse`.

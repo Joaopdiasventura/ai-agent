@@ -100,7 +100,7 @@ func TestPortugueseConversation(
 		&fakeService{
 			results: map[string]agent.Result{
 				"Qual o email do João?": {
-					Response:        "O email do João é joaopdias.dev@gmail.com.",
+					Response:        "O contato de João está no perfil.",
 					HasResponse:     true,
 					Language:        domain.LanguagePortuguese,
 					Confidence:      0.9,
@@ -139,7 +139,7 @@ func TestPortugueseConversation(
 		"Chatbot iniciado.",
 		"Digite 'sair' para encerrar.",
 		"Você:",
-		"Bot: O email do João é joaopdias.dev@gmail.com.",
+		"Bot: O contato de João está no perfil.",
 		"Chatbot encerrado.",
 	}
 
