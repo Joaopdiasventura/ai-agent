@@ -1,6 +1,6 @@
 [
   {"id":"test-pt-java","question":"João tem experiência profissional com Java?","category":"capability","language":"pt","answerable":true,"relevant_fact_ids":["skill-java"]},
-  {"id":"test-en-current-company","question":"Where does João currently work?","category":"experience","language":"en","answerable":true,"relevant_fact_ids":["experience-current-company"]},
+  {"id":"test-en-current-company","question":"Where does João currently work?","category":"experience","language":"en","answerable":true,"relevant_fact_ids":["experience-colmeia-company"]},
   {"id":"test-pt-ggcompress-goroutines","question":"Como o GGCompress trata as gravações concorrentes?","category":"project","language":"pt","answerable":true,"relevant_fact_ids":["project-ggcompress-goroutines"]},
   {"id":"test-en-aws-cert","question":"Which AWS certification does the résumé list?","category":"certification","language":"en","answerable":true,"relevant_fact_ids":["certification-aws"]},
   {"id":"test-pt-xtube-go","question":"Em qual projeto o serviço de processamento foi feito em Go?","category":"technology_usage","language":"pt","answerable":true,"relevant_fact_ids":["project-xtube-go"]},

@@ -332,6 +332,21 @@ func TestGoCapabilityRanksSkillEvidence(
 	}
 }
 
+func TestRoleQuestionRanksRoleFactsFirst(t *testing.T) {
+	environment := createEnvironment(t)
+	result := rankQuestion(t, environment, "Qual cargo João exerceu na uFind?", 10)
+	candidate, found := result.Candidate("experience-ufind-role")
+	if !found {
+		t.Fatal("expected uFind role fact among ranked candidates")
+	}
+	if candidate.Rank > 5 {
+		t.Fatalf("uFind role ranked %d, want top 5; top=%v", candidate.Rank, result.FactIDs())
+	}
+	if _, found := candidate.Signal(SignalRoleRelevance); !found {
+		t.Fatal("expected role relevance signal")
+	}
+}
+
 func TestKubernetesTypoRanksAuronixEvidence(
 	t *testing.T,
 ) {

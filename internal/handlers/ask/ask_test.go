@@ -80,8 +80,24 @@ func TestHandleUnknownQuestionReturnsLocalizedAbstention(t *testing.T) {
 	}
 
 	body := decodeAskResponse(t, response)
-	if body.HasResponse || !strings.Contains(body.Response, "I don't have enough profile evidence") {
+	if body.HasResponse || !strings.Contains(body.Response, "I can only answer questions about João's profile") {
 		t.Fatalf("response = %q, want english not found message", body.Response)
+	}
+}
+
+func TestHandlePortugueseOutOfScopeExplainsProfileLimit(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/ask", strings.NewReader(`{"content":"Qual é a capital da França?"}`))
+	response := httptest.NewRecorder()
+	Aswer(func(string) (agent.Result, error) {
+		return agent.Result{Language: "pt", HasResponse: false}, nil
+	}).ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	body := decodeAskResponse(t, response)
+	if body.HasResponse || !strings.Contains(body.Response, "apenas sobre o perfil do João") {
+		t.Fatalf("response = %q, want a Portuguese profile-scope abstention", body.Response)
 	}
 }
 

@@ -143,6 +143,47 @@ func TestGoCapabilityAnswer(
 	}
 }
 
+func TestCurrentEmployerAndRoleAnswerIncludesBothFacts(t *testing.T) {
+	service := createService(t)
+	result, err := service.Answer("Where does João work and what is his current role at ColmeIA?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.HasResponse {
+		t.Fatal("expected an answer")
+	}
+	if !strings.Contains(result.Response, "ColmeIA") || !strings.Contains(result.Response, "Senior Integration Analyst") {
+		t.Fatalf("response does not contain current employer and role: %q", result.Response)
+	}
+	for _, expected := range []domain.FactID{"experience-colmeia-company", "experience-colmeia-role"} {
+		if !containsAgentEvidence(result.Evidence, expected) {
+			t.Errorf("evidence does not contain %s: %#v", expected, result.EvidenceIDs())
+		}
+	}
+}
+
+func TestUnsupportedAndOutOfScopeQuestionsAbstain(t *testing.T) {
+	service := createService(t)
+	for _, question := range []string{"Does João have a master's degree?", "What is the capital of France?"} {
+		result, err := service.Answer(question)
+		if err != nil {
+			t.Fatalf("Answer(%q): %v", question, err)
+		}
+		if result.HasResponse || len(result.Evidence) != 0 {
+			t.Errorf("Answer(%q) = %#v, want abstention without evidence", question, result)
+		}
+	}
+}
+
+func containsAgentEvidence(evidence []Evidence, want domain.FactID) bool {
+	for _, current := range evidence {
+		if current.FactID == want {
+			return true
+		}
+	}
+	return false
+}
+
 func TestUnknownCapabilityHasNoResponse(
 	t *testing.T,
 ) {
@@ -862,6 +903,27 @@ func TestTechnologyList(
 	for _, expected := range []string{"Java", "Go", "Docker"} {
 		if !strings.Contains(result.Response, expected) {
 			t.Fatalf("expected %s in %q", expected, result.Response)
+		}
+	}
+}
+
+func TestKnownTechnologyListUsesExplicitSkillFacts(t *testing.T) {
+	service := createService(t)
+	result, err := service.Answer("Quais tecnologias João sabe?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.HasResponse {
+		t.Fatal("expected response")
+	}
+	for _, expected := range []string{"Java", "Go", "Docker"} {
+		if !strings.Contains(result.Response, expected) {
+			t.Errorf("expected %s in %q", expected, result.Response)
+		}
+	}
+	for _, evidence := range result.Evidence {
+		if !strings.HasPrefix(string(evidence.FactID), "skill-") {
+			t.Errorf("broad known-technology list used non-skill evidence %s", evidence.FactID)
 		}
 	}
 }

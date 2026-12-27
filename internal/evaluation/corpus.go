@@ -565,7 +565,7 @@ func DefaultCases() []Case {
 					HasResponse: boolValue(true),
 					Language:    domain.LanguagePortuguese,
 					Facts: []domain.FactID{
-						"experience-current-role",
+						"experience-colmeia-role",
 					},
 					PlanStatus:     planning.PlanStatusReady,
 					ConfidenceMode: confidence.ModeClaim,

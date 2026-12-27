@@ -15,6 +15,7 @@ const (
 	SignalIntent          SignalName = "intent"
 	SignalTarget          SignalName = "target"
 	SignalTemporal        SignalName = "temporal"
+	SignalRoleRelevance   SignalName = "role_relevance"
 	SignalEntityCoverage  SignalName = "entity_coverage"
 	SignalConceptCoverage SignalName = "concept_coverage"
 	SignalSourceDiversity SignalName = "source_diversity"

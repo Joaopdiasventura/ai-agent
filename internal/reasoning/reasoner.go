@@ -2,6 +2,7 @@ package reasoning
 
 import (
 	"errors"
+	"strings"
 
 	"ai-agent/internal/domain"
 	"ai-agent/internal/knowledge"
@@ -180,6 +181,9 @@ func (r *Reasoner) directlyRelevantEvidence(
 		if !found {
 			continue
 		}
+		if asksForRole(currentQuery) && !isRoleFact(r.base, fact) && !(asksForEmployer(currentQuery) && (fact.Predicate == domain.RelationWorksAt || fact.Predicate == domain.RelationWorkedAt)) {
+			continue
+		}
 
 		if directFactRelevant(currentQuery, fact, r.base) {
 			result = append(result, currentEvidence)
@@ -189,6 +193,42 @@ func (r *Reasoner) directlyRelevantEvidence(
 	sortEvidence(result)
 
 	return result
+}
+
+func asksForRole(currentQuery domain.Query) bool {
+	query := " " + currentQuery.Normalized + " "
+	for _, marker := range []string{" cargo ", " funcao ", " função ", " role ", " position ", " job title ", " title "} {
+		if strings.Contains(query, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+func asksForEmployer(currentQuery domain.Query) bool {
+	query := " " + currentQuery.Normalized + " "
+	for _, marker := range []string{" where ", " onde ", " employer ", " company ", " company is ", " trabalha ", " worked ", " work "} {
+		if strings.Contains(query, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+func isRoleFact(base *knowledge.Knowledge, fact domain.Fact) bool {
+	if fact.Predicate == domain.RelationHasRole {
+		return true
+	}
+	if fact.Predicate != domain.RelationHasExperience || fact.Object.Kind != domain.FactObjectText {
+		return false
+	}
+	for _, entity := range base.EntitiesByType(domain.EntityTypeRole) {
+		if strings.EqualFold(strings.TrimSpace(fact.Object.Text.PT), strings.TrimSpace(entity.Name.PT)) ||
+			strings.EqualFold(strings.TrimSpace(fact.Object.Text.EN), strings.TrimSpace(entity.Name.EN)) {
+			return true
+		}
+	}
+	return false
 }
 
 func directFactRelevant(
@@ -417,6 +457,9 @@ func (r *Reasoner) listConclusion(
 			evidence,
 		)
 	}
+	if entityType == domain.EntityTypeTechnology && asksForKnownSkills(currentQuery) && !hasExplicitNonPersonEntity(currentQuery, r.base) {
+		evidence = r.explicitTechnologySkills()
+	}
 
 	groups :=
 		r.grouper.Group(
@@ -447,6 +490,56 @@ func (r *Reasoner) listConclusion(
 		Evidence: evidence,
 		Groups:   groups,
 	}
+}
+
+func asksForKnownSkills(currentQuery domain.Query) bool {
+	query := " " + currentQuery.Normalized + " "
+	for _, marker := range []string{
+		" sabe ", " conhece ", " conhecimento ", " habilidades ", " habilidade ",
+		" knows ", " know ", " skills ", " skill ", " knowledgeable ",
+	} {
+		if strings.Contains(query, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasExplicitNonPersonEntity(currentQuery domain.Query, base *knowledge.Knowledge) bool {
+	for _, match := range currentQuery.Entities {
+		if !match.Explicit {
+			continue
+		}
+		entity, found := base.Entity(match.EntityID)
+		if found && entity.Type != domain.EntityTypePerson {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Reasoner) explicitTechnologySkills() []Evidence {
+	result := make([]Evidence, 0)
+	for _, fact := range r.base.FactsByCategory(domain.FactCategorySkill) {
+		if fact.Object.Kind != domain.FactObjectEntity {
+			continue
+		}
+		entity, found := r.base.Entity(fact.Object.EntityID)
+		if !found || entity.Type != domain.EntityTypeTechnology {
+			continue
+		}
+		result = append(result, Evidence{
+			FactID:     fact.ID,
+			Rank:       len(result) + 1,
+			Score:      0.95,
+			Importance: fact.Importance,
+			Directness: 0.95,
+			MatchedEntities: []domain.EntityID{
+				fact.Object.EntityID,
+			},
+		})
+	}
+	return result
 }
 
 func listEntityType(currentQuery domain.Query) (domain.EntityType, bool) {

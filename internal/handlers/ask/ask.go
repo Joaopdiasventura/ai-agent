@@ -86,9 +86,9 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 		}
 
 		if !result.HasResponse {
-			response := "Não encontrei evidência suficiente no perfil para responder."
+			response := "Posso responder apenas sobre o perfil do João, mas não encontrei evidências suficientes para essa pergunta."
 			if result.Language == domain.LanguageEnglish {
-				response = "I don't have enough profile evidence to answer that."
+				response = "I can only answer questions about João's profile, and I couldn't find enough evidence for this question."
 			}
 
 			writeJSON(w, http.StatusOK, AskResponse{

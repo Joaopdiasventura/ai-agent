@@ -262,6 +262,13 @@ func validateContradictions(facts []domain.Fact) error {
 			if left.Subject != right.Subject || left.Predicate != right.Predicate || objectKey(left.Object) == objectKey(right.Object) {
 				continue
 			}
+			// Different roles can coexist when they belong to different contexts,
+			// such as João's volunteer mentoring and internship. A same-context
+			// role transition that shares only one month is also ambiguous because
+			// the profile stores dates at month granularity.
+			if left.Predicate == domain.RelationHasRole && (!sameContext(left.Context, right.Context) || sameTransitionMonth(left.Period, right.Period)) {
+				continue
+			}
 			if !periodsOverlap(left.Period, right.Period) {
 				continue
 			}
@@ -269,6 +276,33 @@ func validateContradictions(facts []domain.Fact) error {
 		}
 	}
 	return nil
+}
+
+func sameContext(left, right []domain.EntityID) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for _, id := range left {
+		found := false
+		for _, other := range right {
+			if id == other {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
+}
+
+func sameTransitionMonth(left, right *domain.Period) bool {
+	if left == nil || right == nil {
+		return false
+	}
+	return (left.End != nil && right.Start != nil && *left.End == *right.Start) ||
+		(right.End != nil && left.Start != nil && *right.End == *left.Start)
 }
 
 func objectKey(object domain.FactObject) string {

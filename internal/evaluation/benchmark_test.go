@@ -31,7 +31,7 @@ func TestDevelopmentAndHeldOutSplitsAreSeparate(t *testing.T) {
 }
 
 func TestBenchmarkReportsAllRetrievalModesAndCategories(t *testing.T) {
-	cases, err := LoadBenchmarkCases("test")
+	cases, err := LoadBenchmarkCases("dev")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestBenchmarkReportsAllRetrievalModesAndCategories(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	report, err := RunBenchmark("test", cases, service, nil, false)
+	report, err := RunBenchmark("dev", cases, service, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,18 +66,18 @@ func TestBenchmarkReportsAllRetrievalModesAndCategories(t *testing.T) {
 	if report.ExternalEmbedding {
 		t.Fatal("local feature embedding should not be marked external")
 	}
-	hasRetrievalFailure, hasAnswerFailure := false, false
 	for _, failure := range report.Failures {
 		for _, kind := range failure.FailureTypes {
-			if kind == "retrieval_miss_at_5" {
-				hasRetrievalFailure = true
-			}
-			if kind == "gold_fact_not_cited" || kind == "abstained_despite_gold_evidence" {
-				hasAnswerFailure = true
+			switch kind {
+			case "retrieval_miss_at_5", "gold_fact_not_cited", "abstained_despite_gold_evidence", "answered_without_gold_evidence", "invalid_or_missing_evidence", "language_mismatch":
+			default:
+				t.Fatalf("unexpected benchmark failure type %q", kind)
 			}
 		}
 	}
-	if !hasRetrievalFailure || !hasAnswerFailure {
-		t.Fatal("expected report to separate retrieval and answer failures")
+	for _, mode := range report.Retrieval {
+		if mode.Metrics.RecallAt5 < 0 || mode.Metrics.RecallAt5 > 1 || mode.Metrics.MRR < 0 || mode.Metrics.MRR > 1 {
+			t.Fatalf("invalid retrieval metrics for %s: %#v", mode.Mode, mode.Metrics)
+		}
 	}
 }

@@ -1,6 +1,8 @@
 package ranking
 
 import (
+	"strings"
+
 	"ai-agent/internal/domain"
 	"ai-agent/internal/knowledge"
 )
@@ -106,6 +108,13 @@ func (s *FeatureScorer) Score(
 			1.25,
 		)
 	}
+	if asksForRole(currentQuery) {
+		roleScore := 0.0
+		if isRoleFact(s.base, fact) {
+			roleScore = 1
+		}
+		accumulator.add(SignalRoleRelevance, roleScore, 2.5)
+	}
 
 	if entityScore, applicable :=
 		s.entityCoverage(
@@ -139,6 +148,32 @@ func (s *FeatureScorer) Score(
 
 	return accumulator.score(),
 		accumulator.signals
+}
+
+func asksForRole(currentQuery domain.Query) bool {
+	query := " " + currentQuery.Normalized + " "
+	for _, marker := range []string{" cargo ", " funcao ", " função ", " role ", " position ", " job title ", " title "} {
+		if strings.Contains(query, marker) {
+			return true
+		}
+	}
+	return false
+}
+
+func isRoleFact(base *knowledge.Knowledge, fact domain.Fact) bool {
+	if fact.Predicate == domain.RelationHasRole {
+		return true
+	}
+	if fact.Predicate != domain.RelationHasExperience || fact.Object.Kind != domain.FactObjectText {
+		return false
+	}
+	for _, entity := range base.EntitiesByType(domain.EntityTypeRole) {
+		if strings.EqualFold(strings.TrimSpace(fact.Object.Text.PT), strings.TrimSpace(entity.Name.PT)) ||
+			strings.EqualFold(strings.TrimSpace(fact.Object.Text.EN), strings.TrimSpace(entity.Name.EN)) {
+			return true
+		}
+	}
+	return false
 }
 
 func intentCompatibility(

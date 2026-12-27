@@ -572,7 +572,7 @@ func TestCurrentRoleEvidence(
 
 	if !evidenceContainsFact(
 		result.Conclusion.Evidence,
-		"experience-current-role",
+		"experience-colmeia-role",
 	) {
 		t.Fatalf(
 			"expected current role evidence, got %v",
