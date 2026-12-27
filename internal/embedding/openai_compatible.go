@@ -34,7 +34,7 @@ func ConfiguredEmbedderFromEnv() (Embedder, error) {
 		endpoint = "https://api.openai.com/v1/embeddings"
 	}
 	parsed, err := url.Parse(endpoint)
-	if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" {
+	if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
 		return nil, errors.New("AI_AGENT_EMBEDDING_ENDPOINT must be an absolute HTTP URL")
 	}
 	return &OpenAICompatibleEmbedder{endpoint: endpoint, apiKey: key, model: model, client: &http.Client{Timeout: 8 * time.Second}}, nil
@@ -96,6 +96,9 @@ func (e *OpenAICompatibleEmbedder) EmbedBatch(ctx context.Context, texts []strin
 		if len(vector) == 0 {
 			return nil, errors.New("embedding provider omitted a vector")
 		}
+	}
+	if _, err := ValidateVectors(result, 0); err != nil {
+		return nil, errors.New("embedding provider returned invalid vectors")
 	}
 	return result, nil
 }

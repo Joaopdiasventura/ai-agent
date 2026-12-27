@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"sync"
@@ -8,10 +9,43 @@ import (
 
 	"ai-agent/internal/confidence"
 	"ai-agent/internal/domain"
+	"ai-agent/internal/embedding"
 	"ai-agent/internal/knowledge"
 	"ai-agent/internal/planning"
 	"ai-agent/internal/reasoning"
 )
+
+type failedExternalEmbedder struct{}
+
+func (failedExternalEmbedder) ModelVersion() string { return "test-remote-v1" }
+func (failedExternalEmbedder) External() bool       { return true }
+func (failedExternalEmbedder) Embed(context.Context, string) ([]float64, error) {
+	return nil, errors.New("remote embedding unavailable")
+}
+
+func TestExternalEmbeddingIndexFailureFallsBackToLocalIndex(t *testing.T) {
+	service, err := NewWithComponents(nil, failedExternalEmbedder{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if service.EmbeddingExternal() {
+		t.Fatal("failed external embedder should not be reported as active")
+	}
+	model, version := service.VectorMetadata()
+	if model != (embedding.HashEmbedder{Dimensions: 256}).ModelVersion() || version == "" {
+		t.Fatalf("expected local fallback metadata, got model=%q index=%q", model, version)
+	}
+	if service.RetrievalFallbackCode() != "embedding_index_unavailable" {
+		t.Fatalf("unexpected startup fallback code %q", service.RetrievalFallbackCode())
+	}
+	debug, err := service.Debug("Does João know Go?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(debug.Retrieval.Fallbacks) != 1 || debug.Retrieval.Fallbacks[0] != "embedding_index_unavailable" {
+		t.Fatalf("startup fallback missing from request diagnostics: %v", debug.Retrieval.Fallbacks)
+	}
+}
 
 func createService(
 	t *testing.T,
@@ -19,7 +53,7 @@ func createService(
 	t.Helper()
 
 	service, err :=
-		New()
+		NewWithProvider(nil)
 
 	if err != nil {
 		t.Fatal(err)
@@ -31,6 +65,9 @@ func createService(
 func TestServiceBuilds(
 	t *testing.T,
 ) {
+	for _, key := range []string{"AI_AGENT_LLM_API_KEY", "AI_AGENT_LLM_MODEL", "AI_AGENT_LLM_ENDPOINT", "AI_AGENT_EMBEDDING_API_KEY", "AI_AGENT_EMBEDDING_MODEL", "AI_AGENT_EMBEDDING_ENDPOINT"} {
+		t.Setenv(key, "")
+	}
 	service :=
 		createService(t)
 
@@ -38,6 +75,50 @@ func TestServiceBuilds(
 		t.Fatal(
 			"expected service",
 		)
+	}
+}
+
+func TestGenerationModeDiagnosticsDistinguishFallbackFromAbstention(t *testing.T) {
+	if got := generationMode("", false, ""); got != "deterministic" {
+		t.Fatalf("unset provider mode = %q", got)
+	}
+	if got := generationMode("fake", true, ""); got != "provider" {
+		t.Fatalf("successful provider mode = %q", got)
+	}
+	if got := generationMode("fake", false, "provider_error"); got != "deterministic_fallback" {
+		t.Fatalf("provider failure mode = %q", got)
+	}
+	if got := generationMode("fake", false, ""); got != "not_invoked" {
+		t.Fatalf("provider not invoked mode = %q", got)
+	}
+}
+
+func TestServiceRejectsInvalidExplicitProviderConfiguration(t *testing.T) {
+	t.Setenv("AI_AGENT_LLM_API_KEY", "test-secret")
+	t.Setenv("AI_AGENT_LLM_MODEL", "")
+	t.Setenv("AI_AGENT_LLM_ENDPOINT", "")
+	t.Setenv("AI_AGENT_EMBEDDING_API_KEY", "")
+	t.Setenv("AI_AGENT_EMBEDDING_MODEL", "")
+	t.Setenv("AI_AGENT_EMBEDDING_ENDPOINT", "")
+	service, err := New()
+	if err == nil || service != nil {
+		t.Fatal("expected invalid partial LLM configuration to fail initialization")
+	}
+	if strings.Contains(err.Error(), "test-secret") {
+		t.Fatalf("initialization error exposed credential: %v", err)
+	}
+	t.Setenv("AI_AGENT_LLM_API_KEY", "")
+	t.Setenv("AI_AGENT_EMBEDDING_API_KEY", "")
+	t.Setenv("AI_AGENT_EMBEDDING_MODEL", "partial-model")
+	service, err = New()
+	if err == nil || service != nil {
+		t.Fatal("expected invalid partial embedding configuration to fail initialization")
+	}
+	t.Setenv("AI_AGENT_EMBEDDING_API_KEY", "test-secret")
+	t.Setenv("AI_AGENT_EMBEDDING_ENDPOINT", "https://user:test-secret@invalid.example/v1/embeddings")
+	service, err = New()
+	if err == nil || service != nil || strings.Contains(err.Error(), "test-secret") {
+		t.Fatalf("expected malformed embedding endpoint to fail without exposing credentials: service=%v err=%v", service, err)
 	}
 }
 
@@ -101,6 +182,99 @@ func TestEmailAnswer(
 			result.Response,
 		)
 	}
+}
+
+func TestRoleParaphraseAndCompoundAnswerKeepRequestedEvidence(t *testing.T) {
+	service := createService(t)
+	role, err := service.Debug("What position did João hold at uFind Tecnologia?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsEvidenceID(role.Result.EvidenceIDs(), "experience-ufind-role") {
+		t.Fatalf("role paraphrase omitted the role fact: %v", role.Result.EvidenceIDs())
+	}
+	compound, err := service.Debug("Qual cargo ele teve na uFind e que tecnologia Go aparece no projeto GGCompress?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expected := range []domain.FactID{"experience-ufind-role", "project-ggcompress-go"} {
+		if !containsEvidenceID(compound.Result.EvidenceIDs(), expected) {
+			t.Errorf("compound answer omitted %s: %v", expected, compound.Result.EvidenceIDs())
+		}
+	}
+}
+
+func TestBroadSkillQuestionUsesExplicitSkillFacts(t *testing.T) {
+	service := createService(t)
+	debug, err := service.Debug("Quais linguagens de programação aparecem entre as habilidades do João?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(debug.Result.Evidence) == 0 {
+		t.Fatal("expected explicit skill evidence")
+	}
+	for _, evidence := range debug.Result.Evidence {
+		fact, found := service.base.Fact(evidence.FactID)
+		if !found || fact.Category != domain.FactCategorySkill {
+			t.Errorf("broad skill answer included non-skill evidence %s", evidence.FactID)
+		}
+	}
+}
+
+func TestProjectOverviewDoesNotTreatGenericTitleAsRole(t *testing.T) {
+	service := createService(t)
+	debug, err := service.Debug("What does the Auronix project do?")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsEvidenceID(debug.Result.EvidenceIDs(), "project-auronix-description") {
+		t.Fatalf("project overview omitted its summary fact: %v", debug.Result.EvidenceIDs())
+	}
+	title := service.analyzer.Analyze("What is the title of Auronix?")
+	if title.Signals.RoleRequested {
+		t.Fatal("generic title wording incorrectly requested a profile role")
+	}
+}
+
+func TestExperienceKindClassificationUsesProfileMetadataInBothLanguages(t *testing.T) {
+	service := createService(t)
+	cases := []struct {
+		question string
+		contains string
+		kind     domain.ExperienceKind
+	}{
+		{question: "Is GGCompress a personal project or a job?", contains: "personal project", kind: domain.ExperienceKindPersonalProject},
+		{question: "Is ColmeIA professional experience or a personal project?", contains: "professional experience", kind: domain.ExperienceKindProfessional},
+		{question: "A Etec de Guarulhos aparece como local de trabalho ou instituição acadêmica?", contains: "experiência acadêmica", kind: domain.ExperienceKindAcademic},
+		{question: "Was Etec de Guarulhos a workplace or an academic institution in João's profile?", contains: "academic experience", kind: domain.ExperienceKindAcademic},
+	}
+	for _, test := range cases {
+		debug, err := service.Debug(test.question)
+		if err != nil {
+			t.Fatalf("question %q: %v", test.question, err)
+		}
+		if !debug.Result.HasResponse || !strings.Contains(strings.ToLower(debug.Result.Response), test.contains) {
+			t.Errorf("question %q got unsupported classification answer %q; query=%#v plan=%#v", test.question, debug.Result.Response, debug.Query, debug.Plan)
+		}
+		foundKind := false
+		for _, evidence := range debug.Result.Evidence {
+			if evidence.ExperienceKind == test.kind {
+				foundKind = true
+			}
+		}
+		if !foundKind {
+			t.Errorf("question %q did not show kind metadata in its source evidence: %#v", test.question, debug.Result.Evidence)
+		}
+	}
+}
+
+func containsEvidenceID(ids []domain.FactID, wanted domain.FactID) bool {
+	for _, id := range ids {
+		if id == wanted {
+			return true
+		}
+	}
+	return false
 }
 
 func TestGoCapabilityAnswer(

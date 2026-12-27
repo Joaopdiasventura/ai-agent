@@ -64,14 +64,15 @@ type Section struct {
 }
 
 type Plan struct {
-	Type         PlanType
-	Status       PlanStatus
-	Language     domain.Language
-	Intent       domain.Intent
-	Target       domain.QueryTarget
-	FocusEntity  domain.EntityID
-	FocusConcept domain.ConceptID
-	Sections     []Section
+	Type                    PlanType
+	Status                  PlanStatus
+	Language                domain.Language
+	Intent                  domain.Intent
+	Target                  domain.QueryTarget
+	FocusEntity             domain.EntityID
+	FocusConcept            domain.ConceptID
+	ExperienceKindRequested bool
+	Sections                []Section
 }
 
 func (p Plan) Section(

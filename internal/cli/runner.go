@@ -129,6 +129,10 @@ func (r *Runner) Run() error {
 			evidenceLabel = "Evidence"
 		}
 		for _, evidence := range result.Evidence {
+			if evidence.ExperienceKind != "" {
+				fmt.Fprintf(r.output, "  %s %s (%s; kind=%s): %s\n", evidenceLabel, evidence.FactID, evidence.Source, evidence.ExperienceKind, evidence.Statement)
+				continue
+			}
 			fmt.Fprintf(r.output, "  %s %s (%s): %s\n", evidenceLabel, evidence.FactID, evidence.Source, evidence.Statement)
 		}
 	}

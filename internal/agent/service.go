@@ -1,7 +1,10 @@
 package agent
 
 import (
+	"fmt"
+	"log/slog"
 	"strings"
+	"time"
 
 	"ai-agent/internal/confidence"
 	"ai-agent/internal/domain"
@@ -18,14 +21,15 @@ import (
 )
 
 type Service struct {
-	base        *knowledge.Knowledge
-	analyzer    *query.Analyzer
-	retriever   *retrieval.HybridRetriever
-	ranker      *ranking.Ranker
-	reasoner    *reasoning.Reasoner
-	planner     *planning.Planner
-	constrained *generation.ConstrainedGenerator
-	confidence  *confidence.Calculator
+	base                  *knowledge.Knowledge
+	analyzer              *query.Analyzer
+	retriever             *retrieval.HybridRetriever
+	ranker                *ranking.Ranker
+	reasoner              *reasoning.Reasoner
+	planner               *planning.Planner
+	constrained           *generation.ConstrainedGenerator
+	confidence            *confidence.Calculator
+	retrievalFallbackCode string
 }
 
 func (s *Service) VectorMetadata() (string, string) {
@@ -44,10 +48,18 @@ func (s *Service) EmbeddingExternal() bool {
 	return s.retriever.Vector() != nil && s.retriever.Vector().External()
 }
 
+func (s *Service) RetrievalFallbackCode() string { return s.retrievalFallbackCode }
+
 func New() (*Service, error) {
-	provider, _ := generation.ConfiguredProviderFromEnv()
+	provider, err := generation.ConfiguredProviderFromEnv()
+	if err != nil {
+		return nil, fmt.Errorf("configure generation provider: %w", err)
+	}
 	embedder, err := embedding.ConfiguredEmbedderFromEnv()
-	if err != nil || embedder == nil {
+	if err != nil {
+		return nil, fmt.Errorf("configure embedding provider: %w", err)
+	}
+	if embedder == nil {
 		embedder = embedding.HashEmbedder{Dimensions: 256}
 	}
 	return NewWithComponents(provider, embedder)
@@ -99,8 +111,16 @@ func NewWithComponents(provider generation.Provider, embedder embedding.Embedder
 			embedder,
 		)
 
+	retrievalFallbackCode := ""
 	if err != nil {
-		return nil, err
+		if !isExternalEmbedder(embedder) {
+			return nil, err
+		}
+		retriever, err = retrieval.NewHybridRetrieverWithEmbedder(base, currentIndex, embedding.HashEmbedder{Dimensions: 256})
+		if err != nil {
+			return nil, fmt.Errorf("initialize deterministic retrieval fallback: %w", err)
+		}
+		retrievalFallbackCode = "embedding_index_unavailable"
 	}
 
 	ranker, err :=
@@ -125,14 +145,15 @@ func NewWithComponents(provider generation.Provider, embedder embedding.Embedder
 	}
 
 	return &Service{
-		base:        base,
-		analyzer:    analyzer,
-		retriever:   retriever,
-		ranker:      ranker,
-		reasoner:    reasoner,
-		planner:     planner,
-		constrained: generation.NewConstrainedGenerator(provider, generation.New()),
-		confidence:  confidence.New(),
+		base:                  base,
+		analyzer:              analyzer,
+		retriever:             retriever,
+		ranker:                ranker,
+		reasoner:              reasoner,
+		planner:               planner,
+		constrained:           generation.NewConstrainedGenerator(provider, generation.New()),
+		confidence:            confidence.New(),
+		retrievalFallbackCode: retrievalFallbackCode,
 	}, nil
 }
 
@@ -174,7 +195,33 @@ func (s *Service) execute(
 	return s.executeMode(question, retrieval.ModeHybrid)
 }
 
-func (s *Service) executeMode(question string, mode retrieval.Mode) (execution, error) {
+func (s *Service) executeMode(question string, mode retrieval.Mode) (current execution, resultErr error) {
+	started := time.Now()
+	var retrievalFallbacks []string
+	generationFallback := ""
+	providerUsed := false
+	embeddingExternal := s.EmbeddingExternal()
+	providerName, _ := s.GenerationMetadata()
+	defer func() {
+		errorCode := ""
+		if resultErr != nil {
+			errorCode = "execution_error"
+			if resultErr == ErrEmptyQuestion {
+				errorCode = "empty_question"
+			}
+		}
+		slog.Info("agent request completed",
+			"retrieval_mode", mode,
+			"embedding_external", embeddingExternal,
+			"generation_mode", generationMode(providerName, providerUsed, generationFallback),
+			"provider_configured", providerName != "",
+			"provider_name", providerName,
+			"retrieval_fallbacks", retrievalFallbacks,
+			"generation_fallback", generationFallback,
+			"latency_ms", time.Since(started).Milliseconds(),
+			"error_code", errorCode,
+		)
+	}()
 	question =
 		strings.TrimSpace(
 			question,
@@ -196,6 +243,10 @@ func (s *Service) executeMode(question string, mode retrieval.Mode) (execution, 
 			80,
 			mode,
 		)
+	if mode != retrieval.ModeLexical && s.retrievalFallbackCode != "" {
+		retrieved.Fallbacks = append(retrieved.Fallbacks, s.retrievalFallbackCode)
+	}
+	retrievalFallbacks = retrieved.Fallbacks
 
 	ranked :=
 		s.ranker.Rank(
@@ -229,6 +280,8 @@ func (s *Service) executeMode(question string, mode retrieval.Mode) (execution, 
 	if err != nil {
 		return execution{}, err
 	}
+	generationFallback = answer.FallbackCode
+	providerUsed = answer.Provider != ""
 
 	confidenceInput :=
 		confidence.Input{
@@ -264,6 +317,24 @@ func (s *Service) executeMode(question string, mode retrieval.Mode) (execution, 
 	}, nil
 }
 
+func isExternalEmbedder(embedder embedding.Embedder) bool {
+	external, ok := embedder.(interface{ External() bool })
+	return ok && external.External()
+}
+
+func generationMode(provider string, used bool, fallbackCode string) string {
+	if provider == "" {
+		return "deterministic"
+	}
+	if used {
+		return "provider"
+	}
+	if fallbackCode != "" {
+		return "deterministic_fallback"
+	}
+	return "not_invoked"
+}
+
 func (s *Service) evidenceFor(ids []domain.FactID, lang domain.Language) []Evidence {
 	result := make([]Evidence, 0, len(ids))
 	for _, id := range ids {
@@ -271,7 +342,7 @@ func (s *Service) evidenceFor(ids []domain.FactID, lang domain.Language) []Evide
 		if !found {
 			continue
 		}
-		result = append(result, Evidence{FactID: id, Statement: fact.Statement.For(lang), Source: fact.Source})
+		result = append(result, Evidence{FactID: id, Statement: fact.Statement.For(lang), Source: fact.Source, ExperienceKind: fact.ExperienceKind})
 	}
 	return result
 }

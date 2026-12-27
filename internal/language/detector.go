@@ -75,6 +75,8 @@ var portugueseMarkers = map[string]float64{
 
 var englishMarkers = map[string]float64{
 	"what":           2,
+	"was":            2,
+	"were":           2,
 	"which":          2,
 	"who":            2,
 	"where":          2,

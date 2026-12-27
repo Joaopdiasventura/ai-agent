@@ -1,43 +1,36 @@
-# Evaluation e Testing
+# Avaliação e Testing
 
 [Índice](./README.md) | [English](../en/evaluation-testing.md)
 
-`internal/evaluation/data/dev.json` e `test.json` são arquivos separados, sem IDs de casos compartilhados. Use development para iterar. O arquivo held-out serve para medição final; não altere configurações com base nos resultados dele. Os dois conjuntos incluem português e inglês, paráfrases, um erro de digitação, perguntas subespecificadas e desconhecidas, abstenção e texto parecido com prompt injection fora do escopo.
+`internal/evaluation/data/dev.json` e `test.json` são conjuntos separados, sem casos compartilhados. O corpus candidato expandido tem 24 casos de development e 18 casos held-out, em português e inglês. Inclui paráfrases, erro de digitação, perguntas compostas e subespecificadas, atributos desconhecidos, pedidos fora do escopo, perguntas sobre cargo/empresa e linha do tempo, uso de tecnologia e distinções entre experiência profissional, projeto pessoal e experiência acadêmica. O loader valida IDs únicos, idioma e categoria suportados, consistência entre answerability e IDs gold, e existência de cada fato gold no perfil versionado.
 
-Execute o benchmark reproduzível para imprimir um resumo legível e salvar um relatório JSON:
-
-```bash
-go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev.json
-go run ./cmd/evaluate -split test -out /tmp/ai-agent-test.json
-```
-
-Cada conjunto é executado em retrieval lexical-only, vector-only e híbrido com os mesmos exemplos. O híbrido combina candidatos lexical, entidade, conceito, fuzzy e vetor. O generator determinístico é medido nos três modos. Se as variáveis de um LLM estiverem configuradas, o comando também roda o provider nos mesmos casos híbridos e registra provider/modelo e versão do prompt. Essa medição precisa de um provider real configurado; providers falsos nos testes validam o comportamento, mas não contam como avaliação de modelo.
-
-Definições:
-
-- `recall_at_5` é a média de Recall@5 nos casos respondíveis; `mrr` é a média do inverso da posição do primeiro fato esperado.
-- `answer_correctness` é um proxy do corpus: a resposta deve ou não existir conforme esperado, e uma resposta respondível deve citar todos os IDs de fatos esperados. Não é uma avaliação semântica humana.
-- `grounded_answers` é a proporção de respostas retornadas com IDs citados não vazios e statements de origem correspondentes. Mede o fluxo de evidência; não significa que cada claim foi avaliada manualmente.
-- `abstention_accuracy` considera apenas casos marcados como não respondíveis. `answerable_cases`, `answered_cases` e `abstention_cases` mostram os denominadores.
-- `language_accuracy` compara o idioma retornado com o rótulo do caso.
-- A lista `failures` distingue falhas de retrieval (`retrieval_miss_at_5`) de falhas na resposta, como `gold_fact_not_cited`, resposta sem suporte, evidência inválida e idioma divergente. Cada item inclui IDs recuperados e citados.
-- Latência é tempo de parede por caso. Alocação é a diferença de `TotalAlloc` do processo por caso, não o pico de memória residente.
-
-As medições de development justificaram manter hybrid como padrão: lexical-only teve Recall@5 0,833 / MRR 0,567, vector-only 0,667 / 0,621 e hybrid 1,000 / 0,917. No held-out atual (10 casos, 8 respondíveis):
-
-| Retrieval | Recall@5 | MRR | Proxy de resposta correta | Respostas com evidência | Abstenção | Idioma | ms/caso | MB alocados/caso |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Lexical | 1,000 | 0,844 | 0,900 | 1,000 | 1,000 | 1,000 | 8,08 | 4,51 |
-| Vector | 0,625 | 0,580 | 1,000 | 1,000 | 1,000 | 1,000 | 7,71 | 4,48 |
-| Hybrid | 1,000 | 0,754 | 1,000 | 1,000 | 1,000 | 1,000 | 8,39 | 4,84 |
-
-O vetor feature-hash não melhorou a qualidade de retrieval no held-out em relação ao lexical: perdeu o fato esperado no top 5 em 3 dos 8 casos respondíveis. Hybrid empatou com lexical em Recall@5 e teve MRR menor. Uma resposta de projeto no modo lexical não citou o fato esperado. O relatório marca o provider LLM como não configurado; portanto não há comparação medida entre LLM e geração determinística. O corpus é pequeno e os resultados são descritivos, não uma medida de desempenho geral. Os snapshots estão em [development](../../evaluation/reports/dev-baseline.json) e [held-out](../../evaluation/reports/heldout-baseline.json); latência e alocação variam por máquina.
-
-Os testes cobrem validação e rejeição de contradições no schema, fusão de retrieval e fallback quando o vetor falha, validação de evidências e falhas de provider, abstenção e requisições HTTP concorrentes. Execute:
+Use development para ajustar o sistema. Execute o conjunto held-out uma única vez, depois de concluir e congelar os ajustes:
 
 ```bash
 go test ./...
 go test -race ./...
+go vet ./...
+go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v2-final.json
+# Execute uma única vez, após concluir os ajustes de development:
+go run ./cmd/evaluate -split test -out evaluation/reports/test-v2-final.json
 ```
 
-O confidence score é uma heurística de auditoria, não uma probabilidade calibrada. O projeto não foi fine-tuned nem colocado em produção, e não afirma eliminar alucinações.
+Cada conjunto compara retrieval lexical-only, vector-only e híbrido nos mesmos casos. O híbrido combina candidatos lexicais, de entidade, conceito, fuzzy e vetor. A geração determinística roda nos três modos. Se variáveis de provider estiverem configuradas, o benchmark também mede esse provider no híbrido e registra se ele gerou uma resposta ou acionou fallback. Providers falsos testam o comportamento sem credenciais e não contam como avaliação de modelo.
+
+Definições das métricas:
+
+- `recall_at_5` e `mrr` medem retrieval nos casos respondíveis. MRR usa o rank do primeiro fato gold.
+- `answerability_proxy` é um proxy do corpus: o estado de resposta deve corresponder ao rótulo e uma resposta respondível precisa citar todos os IDs gold. Não é julgamento semântico humano.
+- `false_answers` conta respostas em casos sem resposta suportada. `unnecessary_abstentions` conta abstenções em casos respondíveis. `abstention_accuracy` é calculada nos casos não respondíveis.
+- `grounded_answers` verifica se cada ID retornado tem um statement de fonte selecionado. Isso valida o encadeamento da evidência, não entailment semântico avaliado por pessoas.
+- `language_accuracy` compara o idioma retornado com o rótulo do caso. Os relatórios agrupam retrieval e resposta por categoria e idioma.
+- Metadados por caso incluem IDs recuperados e citados, códigos de fallback de provider/retrieval e falhas como `retrieval_miss_at_5`, `gold_fact_not_cited` e `language_mismatch`.
+- Latência é tempo de parede por caso. Alocação é o delta de `TotalAlloc` do processo por caso, não memória residente máxima. Os dois medem o caminho de serviço atual e variam por máquina.
+
+`evaluation/reports/heldout-baseline.json` é um snapshot histórico do corpus anterior, com 10 casos. Ele foi preservado e não representa o conjunto candidato expandido de 18 casos. Os relatórios v2 usam novos nomes de arquivo para não sobrescrever o baseline histórico. Os resultados são descritivos para corpora pequenos e não estabelecem desempenho geral.
+
+No conjunto expandido de development, o caminho híbrido determinístico mediu Recall@5 1,000 / MRR 0,844, proxy de answerability 1,000, grounding 1,000, acurácia de abstenção 1,000 e idioma 1,000 em 24 casos (18 respondíveis). Lexical-only mediu 0,639 / 0,612; vector-only mediu 0,472 / 0,478 e teve uma abstenção desnecessária. O híbrido não teve respostas falsas nem abstenções desnecessárias nesse corpus. Resultados por categoria/idioma e latência/alocação estão no [relatório v2 de development](../../evaluation/reports/dev-v2-final.json). Esses valores seguem rótulos do corpus, não julgamento semântico humano.
+
+O conjunto candidato de teste foi executado uma vez depois de congelar a implementação, sem ajustes baseados nos resultados. Em 18 casos (13 respondíveis), lexical-only mediu Recall@5 0,923 / MRR 0,773 / proxy de answerability 0,778; vector-only mediu 0,769 / 0,738 / 0,833; híbrido mediu 0,923 / 0,746 / 0,833. No híbrido, grounding e idioma foram 1,000, acurácia de abstenção foi 0,800, houve uma resposta falsa e nenhuma abstenção desnecessária. Em inglês, o híbrido mediu Recall@5 1,000 / MRR 0,806 / proxy 1,000; em português, 0,857 / 0,695 / 0,667, com uma resposta falsa. Os resultados por categoria estão no [relatório final do teste candidato](../../evaluation/reports/test-v2-final.json); as categorias project, timeline e unknown contêm os erros do proxy híbrido. A latência híbrida foi 10,07 ms por caso e a alocação foi 5.004.320 bytes por caso nesta execução. As três falhas híbridas foram: uma resposta sobre concorrência no GGCompress que omitiu o fato gold, uma pergunta sobre função e meses na Representa Online que não recuperou os fatos gold no top 5 e uma pergunta sem suporte sobre experiência profissional com Python que recebeu resposta sem evidência gold. Esses resultados mostram lacunas de seleção de resposta e abstenção. Qualquer ajuste futuro baseado nesta medição deve usar um novo conjunto de teste, escrito de forma independente e ainda não usado para ajustes.
+
+O valor de confidence é uma heurística determinística de diagnóstico, não uma probabilidade calibrada; o score numérico não define o limite de resposta/abstenção. O projeto não foi fine-tuned nem implantado em produção e não afirma eliminar alucinações.

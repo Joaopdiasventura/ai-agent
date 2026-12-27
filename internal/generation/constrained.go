@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"ai-agent/internal/domain"
+	textlanguage "ai-agent/internal/language"
 	"ai-agent/internal/planning"
 )
 
@@ -73,11 +74,12 @@ func (g *ConstrainedGenerator) Generate(question string, plan planning.Plan, mat
 		if fact.Sensitive && plan.Intent != domain.IntentContact {
 			continue
 		}
-		evidence = append(evidence, Evidence{FactID: id, Text: fact.Statement.For(outputLanguage(plan.Language))})
+		evidence = append(evidence, Evidence{FactID: id, Text: providerEvidenceText(fact, outputLanguage(plan.Language))})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), g.timeout)
 	defer cancel()
 	output, err := g.provider.Generate(ctx, ProviderRequest{Question: question, Language: outputLanguage(plan.Language), Evidence: evidence})
+	fallbackCode := ""
 	if err == nil {
 		if validationErr := ValidateOutput(output, outputLanguage(plan.Language), evidence); validationErr == nil {
 			ids := make([]domain.FactID, 0)
@@ -87,13 +89,35 @@ func (g *ConstrainedGenerator) Generate(question string, plan planning.Plan, mat
 				}
 			}
 			return Answer{Text: strings.TrimSpace(output.Answer), Language: output.Language, FactIDs: ids, Provider: g.provider.Name() + "/" + g.provider.Version()}, nil
+		} else {
+			fallbackCode = "invalid_provider_output"
 		}
+	} else if errors.Is(err, context.DeadlineExceeded) {
+		fallbackCode = "provider_timeout"
+	} else {
+		fallbackCode = "provider_error"
 	}
 	answer, fallbackErr := g.fallback.Generate(plan, material)
 	if fallbackErr != nil {
 		return Answer{}, fallbackErr
 	}
+	answer.FallbackCode = fallbackCode
 	return answer, nil
+}
+
+func providerEvidenceText(fact domain.Fact, language domain.Language) string {
+	statement := strings.TrimSpace(fact.Statement.For(language))
+	if fact.ExperienceKind == "" {
+		return statement
+	}
+	kind, found := experienceKindLabel(fact.ExperienceKind, language)
+	if !found {
+		return statement
+	}
+	if language == domain.LanguagePortuguese {
+		return "Classificação do perfil: " + kind + ". " + statement
+	}
+	return "Profile classification: " + kind + ". " + statement
 }
 
 func ValidateOutput(output StructuredOutput, language domain.Language, selected []Evidence) error {
@@ -109,13 +133,64 @@ func ValidateOutput(output StructuredOutput, language domain.Language, selected 
 		if strings.TrimSpace(claim.Text) == "" || len(claim.FactIDs) == 0 {
 			return errors.New("each claim needs text and supporting fact IDs")
 		}
+		if detected := textlanguage.DetectLanguage(claim.Text); detected.IsSupported() && detected != language {
+			return errors.New("claim text does not match the requested language")
+		}
+		claimTerms := textlanguage.ContentTerms(textlanguage.Tokenize(claim.Text), language)
+		if len(claimTerms) == 0 {
+			return errors.New("claim has no factual content terms")
+		}
+		support := make(map[string]struct{})
+		seenIDs := make(map[domain.FactID]struct{}, len(claim.FactIDs))
+		citedTerms := make(map[domain.FactID]map[string]struct{}, len(claim.FactIDs))
 		for _, id := range claim.FactIDs {
 			text, exists := allowed[id]
 			if !exists {
 				return errors.New("claim cites evidence outside the selected set")
 			}
-			if !strings.Contains(normalizeClaim(text), normalizeClaim(claim.Text)) {
-				return errors.New("cited evidence does not support the claim")
+			if _, duplicate := seenIDs[id]; duplicate {
+				return errors.New("claim contains duplicate evidence IDs")
+			}
+			seenIDs[id] = struct{}{}
+			factTerms := make(map[string]struct{})
+			for _, term := range textlanguage.ContentTerms(textlanguage.Tokenize(text), language) {
+				canonical := canonicalSupportTerm(term)
+				support[canonical] = struct{}{}
+				factTerms[canonical] = struct{}{}
+			}
+			citedTerms[id] = factTerms
+		}
+		claimSet := make(map[string]struct{}, len(claimTerms))
+		for _, term := range claimTerms {
+			canonical := canonicalSupportTerm(term)
+			if _, exists := support[canonical]; !exists {
+				return errors.New("claim contains factual terms absent from cited evidence")
+			}
+			claimSet[canonical] = struct{}{}
+		}
+		for id, factTerms := range citedTerms {
+			contributes := false
+			for term := range factTerms {
+				if _, exists := claimSet[term]; !exists {
+					continue
+				}
+				uniqueToFact := true
+				for otherID, otherTerms := range citedTerms {
+					if otherID == id {
+						continue
+					}
+					if _, shared := otherTerms[term]; shared {
+						uniqueToFact = false
+						break
+					}
+				}
+				if uniqueToFact || len(citedTerms) == 1 {
+					contributes = true
+					break
+				}
+			}
+			if !contributes {
+				return errors.New("each cited fact must contribute distinct claim evidence")
 			}
 		}
 		parts = append(parts, strings.TrimSpace(claim.Text))
@@ -126,6 +201,11 @@ func ValidateOutput(output StructuredOutput, language domain.Language, selected 
 	return nil
 }
 
-func normalizeClaim(value string) string {
-	return strings.Join(strings.Fields(strings.ToLower(value)), " ")
+func canonicalSupportTerm(term string) string {
+	switch term {
+	case "know", "knows", "knowing", "skill", "skills", "use", "uses", "used", "work", "works", "worked", "experienced", "trabalha", "trabalhou", "tem", "possui", "sabe", "conhece", "usou", "usa", "utiliza", "experiencia", "experience":
+		return "experience"
+	default:
+		return term
+	}
 }

@@ -16,6 +16,7 @@ type Analyzer struct {
 	intentDetector   *IntentDetector
 	targetDetector   *TargetDetector
 	temporalDetector *TemporalDetector
+	signalDetector   *SignalDetector
 }
 
 func NewAnalyzer(
@@ -35,13 +36,14 @@ func NewAnalyzer(
 	}
 
 	return &Analyzer{
-		processor: language.NewProcessor(),
-		entityExtractor: NewEntityExtractor(base),
+		processor:        language.NewProcessor(),
+		entityExtractor:  NewEntityExtractor(base),
 		conceptExtractor: NewConceptExtractor(currentOntology),
-		conceptExpander: NewconceptExpander(currentOntology),
-		intentDetector: NewIntentDetector(),
-		targetDetector: NewTargetDetector(base),
+		conceptExpander:  NewconceptExpander(currentOntology),
+		intentDetector:   NewIntentDetector(),
+		targetDetector:   NewTargetDetector(base),
 		temporalDetector: NewTemporalDetector(),
+		signalDetector:   NewSignalDetector(base),
 	}, nil
 }
 
@@ -81,6 +83,7 @@ func (a *Analyzer) AnalyzeWithLanguage(
 	target := a.targetDetector.Detect(analysis.Normalized, intent, entities)
 
 	temporalScope := a.temporalDetector.Detect(analysis.Normalized)
+	signals := a.signalDetector.Detect(analysis.Normalized, intent, target, entities)
 
 	return domain.Query{
 		Original:      analysis.Original,
@@ -93,5 +96,6 @@ func (a *Analyzer) AnalyzeWithLanguage(
 		Terms:         analysis.Terms,
 		Entities:      entities,
 		Concepts:      expandedConcepts,
+		Signals:       signals,
 	}
 }

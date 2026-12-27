@@ -239,7 +239,7 @@ func RegressionCases() []Case {
 					knowledge.EntityKubernetes,
 				},
 				Facts: []domain.FactID{
-					"project-auronix-kubernetes",
+					"skill-kubernetes",
 				},
 				PlanStatus:     planning.PlanStatusReady,
 				ConfidenceMode: confidence.ModeClaim,

@@ -36,11 +36,13 @@ flowchart LR
 ```bash
 go run ./cmd/ai-agent
 go run ./cmd/ai-agent-http
-go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev.json
-go run ./cmd/evaluate -split test -out /tmp/ai-agent-test.json
+go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v2-final.json
 go test ./...
 go test -race ./...
+go vet ./...
 ```
 
-The first interactive example is `Ele sabe Go?`; `Ele sabe Rust?` demonstrates abstention. CLI answers show fact IDs and selected source statements. HTTP returns the same evidence through `POST /ask`.
+Run the held-out split once after implementation and development tuning are frozen: `go run ./cmd/evaluate -split test -out evaluation/reports/test-v2-final.json`.
+
+Ask `Ele sabe Go?`, then `Does the profile list GGCompress as a personal project or a job?`, then `Ele sabe Rust?`. The first two show cited fact IDs, source statements, and kind metadata where present; the last demonstrates abstention. HTTP returns the same evidence through `POST /ask`.
 

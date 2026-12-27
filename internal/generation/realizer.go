@@ -80,6 +80,77 @@ func realizeDirect(
 	}
 }
 
+func realizeExperienceKind(plan planning.Plan, material Material, targetLanguage domain.Language) realization {
+	if plan.FocusEntity == "" {
+		return realization{}
+	}
+	label := entityLabel(material, plan.FocusEntity, targetLanguage)
+	if label == "" {
+		return realization{}
+	}
+	seenKinds := make(map[domain.ExperienceKind]struct{})
+	parts := make([]string, 0)
+	factIDs := make([]domain.FactID, 0)
+	for _, id := range plan.FactIDs() {
+		fact, found := material.Fact(id)
+		if !found || fact.ExperienceKind == "" || !generationFactReferencesEntity(fact, plan.FocusEntity) {
+			continue
+		}
+		if _, found := seenKinds[fact.ExperienceKind]; found {
+			continue
+		}
+		kind, found := experienceKindLabel(fact.ExperienceKind, targetLanguage)
+		if !found {
+			continue
+		}
+		seenKinds[fact.ExperienceKind] = struct{}{}
+		if targetLanguage == domain.LanguagePortuguese {
+			parts = append(parts, fmt.Sprintf("O perfil classifica %s como %s.", label, kind))
+		} else {
+			parts = append(parts, fmt.Sprintf("The profile classifies %s as %s.", label, kind))
+		}
+		factIDs = appendFactID(factIDs, id)
+	}
+	return realization{text: joinSentences(parts), factIDs: factIDs}
+}
+
+func experienceKindLabel(kind domain.ExperienceKind, targetLanguage domain.Language) (string, bool) {
+	if targetLanguage == domain.LanguagePortuguese {
+		switch kind {
+		case domain.ExperienceKindProfessional:
+			return "experiência profissional", true
+		case domain.ExperienceKindPersonalProject:
+			return "um projeto pessoal", true
+		case domain.ExperienceKindAcademic:
+			return "experiência acadêmica", true
+		default:
+			return "", false
+		}
+	}
+	switch kind {
+	case domain.ExperienceKindProfessional:
+		return "professional experience", true
+	case domain.ExperienceKindPersonalProject:
+		return "a personal project", true
+	case domain.ExperienceKindAcademic:
+		return "academic experience", true
+	default:
+		return "", false
+	}
+}
+
+func generationFactReferencesEntity(fact domain.Fact, entityID domain.EntityID) bool {
+	if fact.Subject == entityID || (fact.Object.Kind == domain.FactObjectEntity && fact.Object.EntityID == entityID) {
+		return true
+	}
+	for _, contextID := range fact.Context {
+		if contextID == entityID {
+			return true
+		}
+	}
+	return false
+}
+
 func realizeOverview(
 	plan planning.Plan,
 	material Material,
@@ -174,22 +245,22 @@ func realizeCapability(
 	if targetLanguage ==
 		domain.LanguagePortuguese {
 		if label != "" {
-			lead =
-				fmt.Sprintf(
-					"Sim. Há evidências suficientes de experiência com %s.",
-					label,
-				)
+			if body != "" {
+				lead = "Sim."
+			} else {
+				lead = fmt.Sprintf("Sim. Há evidências suficientes de experiência com %s.", label)
+			}
 		} else {
 			lead =
 				"Sim. Há evidências suficientes na base para sustentar essa capacidade."
 		}
 	} else {
 		if label != "" {
-			lead =
-				fmt.Sprintf(
-					"Yes. There is sufficient evidence of experience with %s.",
-					label,
-				)
+			if body != "" {
+				lead = "Yes."
+			} else {
+				lead = fmt.Sprintf("Yes. There is sufficient evidence of experience with %s.", label)
+			}
 		} else {
 			lead =
 				"Yes. There is sufficient evidence in the knowledge base to support that capability."

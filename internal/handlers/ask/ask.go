@@ -12,7 +12,7 @@ import (
 
 const maxRequestBodyBytes = 2048
 
-func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc {
+func Answer(answer func(question string) (agent.Result, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body AskRequest
 
@@ -75,7 +75,7 @@ func Aswer(Answer func(question string) (agent.Result, error)) http.HandlerFunc 
 			return
 		}
 
-		result, err := Answer(question)
+		result, err := answer(question)
 
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, AskResponse{

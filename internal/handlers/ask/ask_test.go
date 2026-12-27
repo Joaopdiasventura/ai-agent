@@ -88,7 +88,7 @@ func TestHandleUnknownQuestionReturnsLocalizedAbstention(t *testing.T) {
 func TestHandlePortugueseOutOfScopeExplainsProfileLimit(t *testing.T) {
 	request := httptest.NewRequest(http.MethodPost, "/ask", strings.NewReader(`{"content":"Qual é a capital da França?"}`))
 	response := httptest.NewRecorder()
-	Aswer(func(string) (agent.Result, error) {
+	Answer(func(string) (agent.Result, error) {
 		return agent.Result{Language: "pt", HasResponse: false}, nil
 	}).ServeHTTP(response, request)
 
@@ -104,7 +104,7 @@ func TestHandlePortugueseOutOfScopeExplainsProfileLimit(t *testing.T) {
 func TestHandleServiceFailureDoesNotExposeInternalError(t *testing.T) {
 	request := httptest.NewRequest(http.MethodPost, "/ask", strings.NewReader(`{"content":"question"}`))
 	response := httptest.NewRecorder()
-	Aswer(func(string) (agent.Result, error) {
+	Answer(func(string) (agent.Result, error) {
 		return agent.Result{}, errors.New("private profile evidence in internal error")
 	}).ServeHTTP(response, request)
 	if response.Code != http.StatusServiceUnavailable {
@@ -136,7 +136,7 @@ func performAskRequest(t *testing.T, body string) *httptest.ResponseRecorder {
 	request := httptest.NewRequest(http.MethodPost, "/api/ask", strings.NewReader(body))
 	response := httptest.NewRecorder()
 
-	Aswer(answer).ServeHTTP(response, request)
+	Answer(answer).ServeHTTP(response, request)
 
 	return response
 }

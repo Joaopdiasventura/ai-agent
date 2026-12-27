@@ -2,6 +2,7 @@ package retrieval
 
 import (
 	"errors"
+	"fmt"
 
 	"ai-agent/internal/domain"
 	"ai-agent/internal/embedding"
@@ -80,7 +81,10 @@ func NewHybridRetrieverWithEmbedder(
 
 	var vector *VectorRetriever
 	if embedder != nil {
-		vector, _ = NewVectorRetriever(base, embedder)
+		vector, err = NewVectorRetriever(base, embedder)
+		if err != nil {
+			return nil, fmt.Errorf("initialize vector retrieval: %w", err)
+		}
 	}
 	return &HybridRetriever{
 		lexical: NewLexicalRetriever(
@@ -113,9 +117,14 @@ func (r *HybridRetriever) SearchMode(currentQuery domain.Query, limit int, mode 
 	}
 	if mode == ModeVector {
 		if r.vector == nil {
-			return Result{Query: currentQuery, Rankings: []Ranking{{Source: SourceVector}}}
+			return Result{Query: currentQuery, Rankings: []Ranking{{Source: SourceVector, ErrorCode: "vector_unavailable"}}, Fallbacks: []string{"vector_unavailable"}}
 		}
-		return Result{Query: currentQuery, Rankings: []Ranking{r.vector.Search(currentQuery, limit)}}
+		vector := r.vector.Search(currentQuery, limit)
+		result := Result{Query: currentQuery, Rankings: []Ranking{vector}}
+		if vector.ErrorCode != "" {
+			result.Fallbacks = []string{vector.ErrorCode}
+		}
+		return result
 	}
 
 	rankings := []Ranking{
@@ -126,9 +135,14 @@ func (r *HybridRetriever) SearchMode(currentQuery domain.Query, limit int, mode 
 	}
 	if r.vector != nil {
 		vector := r.vector.Search(currentQuery, limit)
-		if len(vector.Candidates) > 0 {
+		fallbacks := []string{}
+		if len(vector.Candidates) > 0 || vector.ErrorCode != "" {
 			rankings = append(rankings, vector)
 		}
+		if vector.ErrorCode != "" {
+			fallbacks = append(fallbacks, vector.ErrorCode)
+		}
+		return Result{Query: currentQuery, Rankings: rankings, Fallbacks: fallbacks}
 	}
 	return Result{
 		Query:    currentQuery,

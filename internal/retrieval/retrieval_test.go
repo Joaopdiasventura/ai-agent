@@ -3,6 +3,7 @@ package retrieval
 import (
 	"context"
 	"errors"
+	"math"
 	"testing"
 
 	"ai-agent/internal/domain"
@@ -115,11 +116,30 @@ func TestVectorOnlyAndHybridFallback(t *testing.T) {
 	}
 	failed.fail = true
 	result := retriever.Search(currentQuery, 10)
-	if len(result.Rankings) != 4 {
-		t.Fatalf("expected deterministic sources after vector failure, got %d", len(result.Rankings))
+	if len(result.Rankings) != 5 {
+		t.Fatalf("expected four deterministic sources and vector failure metadata, got %d", len(result.Rankings))
 	}
 	if _, found := result.Ranking(SourceLexical); !found {
 		t.Fatal("expected lexical fallback")
+	}
+	if len(result.Fallbacks) != 1 || result.Fallbacks[0] != "vector_search_failed" {
+		t.Fatalf("expected explicit vector fallback metadata, got %v", result.Fallbacks)
+	}
+}
+
+func TestCosineUsesVectorDirectionAndRejectsInvalidVectors(t *testing.T) {
+	score, err := cosine([]float64{1, 2, 3}, []float64{10, 20, 30})
+	if err != nil || score < 0.999999 {
+		t.Fatalf("same direction vectors should have cosine 1, got %f err=%v", score, err)
+	}
+	if _, err := cosine([]float64{1}, []float64{1, 2}); err == nil {
+		t.Fatal("expected dimension mismatch")
+	}
+	if _, err := cosine([]float64{0, 0}, []float64{1, 2}); err == nil {
+		t.Fatal("expected zero vector rejection")
+	}
+	if _, err := cosine([]float64{math.NaN()}, []float64{1}); err == nil {
+		t.Fatal("expected non-finite vector rejection")
 	}
 }
 
@@ -150,6 +170,35 @@ func TestVectorIndexBatchesStatementsAndExcludesSensitiveFacts(t *testing.T) {
 	if vector.IndexVersion() != "profile-v1/test-batch-v1" {
 		t.Fatalf("unexpected index version %s", vector.IndexVersion())
 	}
+}
+
+func TestInvalidEmbeddingIndexFailsConstruction(t *testing.T) {
+	environment := createEnvironment(t)
+	embedder := &varyingDimensionEmbedder{}
+	if _, err := NewVectorRetriever(environment.base, embedder); err == nil {
+		t.Fatal("expected inconsistent embedding dimensions to fail index construction")
+	}
+	if _, err := NewHybridRetrieverWithEmbedder(environment.base, mustIndex(t, environment.base), &zeroVectorEmbedder{}); err == nil {
+		t.Fatal("expected invalid vector index error to reach hybrid retriever caller")
+	}
+}
+
+type varyingDimensionEmbedder struct{ calls int }
+
+func (e *varyingDimensionEmbedder) ModelVersion() string { return "test-varying-dimension" }
+func (e *varyingDimensionEmbedder) Embed(context.Context, string) ([]float64, error) {
+	e.calls++
+	if e.calls == 1 {
+		return []float64{1, 0}, nil
+	}
+	return []float64{1}, nil
+}
+
+type zeroVectorEmbedder struct{}
+
+func (zeroVectorEmbedder) ModelVersion() string { return "test-zero-vector" }
+func (zeroVectorEmbedder) Embed(context.Context, string) ([]float64, error) {
+	return []float64{0, 0}, nil
 }
 
 type batchSpyEmbedder struct{ batches [][]string }

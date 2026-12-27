@@ -261,6 +261,7 @@ var listMarkers = []string{
 	"mostre as",
 	"list",
 	"what are",
+	"what skills",
 	"which technologies",
 	"which frameworks",
 	"what programming languages",

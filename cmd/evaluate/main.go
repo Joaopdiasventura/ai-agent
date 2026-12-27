@@ -20,20 +20,20 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	embedder, embeddingErr := embedding.ConfiguredEmbedderFromEnv()
-	if embeddingErr != nil {
-		fmt.Fprintln(os.Stderr, "External embedding disabled: provider configuration is incomplete or invalid.")
+	embedder, err := embedding.ConfiguredEmbedderFromEnv()
+	if err != nil {
+		fail(fmt.Errorf("configure embedding provider: %w", err))
 	}
-	if embedder == nil || embeddingErr != nil {
+	if embedder == nil {
 		embedder = embedding.HashEmbedder{Dimensions: 256}
 	}
 	deterministic, err := agent.NewWithComponents(nil, embedder)
 	if err != nil {
 		fail(err)
 	}
-	provider, providerErr := generation.ConfiguredProviderFromEnv()
-	if providerErr != nil {
-		fmt.Fprintln(os.Stderr, "LLM evaluation disabled: provider configuration is incomplete or invalid.")
+	provider, err := generation.ConfiguredProviderFromEnv()
+	if err != nil {
+		fail(fmt.Errorf("configure generation provider: %w", err))
 	}
 	var configured *agent.Service
 	if provider != nil {

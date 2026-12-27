@@ -660,6 +660,36 @@ func TestProfessionalExperienceQuery(
 	}
 }
 
+func TestQuerySignalsCaptureRoleEmployerAndBroadSkillList(t *testing.T) {
+	analyzer := createAnalyzer(t)
+	cases := []struct {
+		question string
+		role     bool
+		employer bool
+		broad    bool
+		compound bool
+		kind     bool
+	}{
+		{question: "Qual cargo João exerceu na uFind?", role: true},
+		{question: "What position did João hold at uFind Tecnologia?", role: true},
+		{question: "What is João's current role at ColmeIA?", role: true, employer: true},
+		{question: "Where does João currently work?", employer: true},
+		{question: "Quais tecnologias João sabe?", broad: true},
+		{question: "What skills does João have?", broad: true},
+		{question: "Which technologies did João use in Auronix?", broad: false},
+		{question: "What is the title of Auronix?", role: false},
+		{question: "What role did João hold at uFind and which technology is in GGCompress?", role: true, compound: true},
+		{question: "Is GGCompress a personal project or a job?", kind: true},
+		{question: "A Etec aparece como local de trabalho ou instituição acadêmica?", kind: true},
+	}
+	for _, test := range cases {
+		query := analyzer.Analyze(test.question)
+		if query.Signals.RoleRequested != test.role || query.Signals.EmployerRequested != test.employer || query.Signals.BroadSkillList != test.broad || query.Signals.Compound != test.compound || query.Signals.ExperienceKindRequested != test.kind {
+			t.Errorf("signals for %q = %#v, want role=%t employer=%t broad=%t compound=%t kind=%t", test.question, query.Signals, test.role, test.employer, test.broad, test.compound, test.kind)
+		}
+	}
+}
+
 func TestFuzzyMatchingDoesNotInventTechnology(
 	t *testing.T,
 ) {

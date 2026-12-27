@@ -20,6 +20,13 @@ const (
 	CategoryExperience      Category = "experience"
 	CategoryEducation       Category = "education"
 	CategoryCertification   Category = "certification"
+	CategoryProject         Category = "project"
+	CategoryOutOfScope      Category = "out_of_scope"
+	CategoryUnderspecified  Category = "underspecified"
+	CategoryTimeline        Category = "timeline"
+	CategoryCompound        Category = "compound"
+	CategoryWork            Category = "work"
+	CategoryAcademic        Category = "academic"
 )
 
 type Expectation struct {

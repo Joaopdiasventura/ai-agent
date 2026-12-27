@@ -37,11 +37,12 @@ func (p *Planner) Plan(
 		Type: planType(
 			result.Conclusion.Type,
 		),
-		Language:     result.Query.Language,
-		Intent:       result.Query.Intent,
-		Target:       result.Query.Target,
-		FocusEntity:  result.Conclusion.FocusEntity,
-		FocusConcept: result.Conclusion.FocusConcept,
+		Language:                result.Query.Language,
+		Intent:                  result.Query.Intent,
+		Target:                  result.Query.Target,
+		FocusEntity:             result.Conclusion.FocusEntity,
+		FocusConcept:            result.Conclusion.FocusConcept,
+		ExperienceKindRequested: result.Query.Signals.ExperienceKindRequested,
 	}
 
 	if result.Conclusion.Status !=
@@ -175,10 +176,14 @@ func (p *Planner) planComparison(
 func (p *Planner) planCapability(
 	result reasoning.Result,
 ) []Section {
+	evidenceLimit := 4
+	if result.Conclusion.FocusEntity != "" && !result.Query.Signals.Compound && !result.Query.Signals.BroadSkillList {
+		evidenceLimit = 1
+	}
 	evidence :=
 		p.selector.Select(
 			result.Conclusion.Evidence,
-			4,
+			evidenceLimit,
 		)
 
 	sections := []Section{
@@ -276,11 +281,7 @@ func (p *Planner) planOverview(
 func (p *Planner) planExperience(
 	result reasoning.Result,
 ) []Section {
-	evidence :=
-		p.selector.Select(
-			result.Conclusion.Evidence,
-			7,
-		)
+	evidence := p.selectEvidence(result, 7)
 
 	return []Section{
 		evidenceSection(
@@ -300,7 +301,7 @@ func (p *Planner) planList(
 			entityListSection(
 				result.Conclusion.Groups,
 				p.selector,
-				20,
+				len(result.Conclusion.Groups),
 				ItemEntity,
 			),
 		}
@@ -328,11 +329,7 @@ func (p *Planner) planDirect(
 			result.Query.Intent,
 		)
 
-	evidence :=
-		p.selector.Select(
-			result.Conclusion.Evidence,
-			limit,
-		)
+	evidence := p.selectEvidence(result, limit)
 
 	return []Section{
 		evidenceSection(
@@ -340,6 +337,75 @@ func (p *Planner) planDirect(
 			evidence,
 		),
 	}
+}
+
+func (p *Planner) selectEvidence(result reasoning.Result, limit int) []reasoning.Evidence {
+	if !result.Query.Signals.Compound {
+		return p.selector.Select(result.Conclusion.Evidence, limit)
+	}
+	selected := make([]reasoning.Evidence, 0, limit)
+	selectedIDs := make(map[domain.FactID]struct{}, limit)
+	covered := make(map[domain.EntityID]struct{})
+	requested := make([]domain.EntityID, 0)
+	for _, match := range result.Query.Entities {
+		if !match.Explicit {
+			continue
+		}
+		entity, found := p.base.Entity(match.EntityID)
+		if !found || entity.Type == domain.EntityTypePerson {
+			continue
+		}
+		requested = append(requested, match.EntityID)
+	}
+	for _, evidence := range result.Conclusion.Evidence {
+		if len(selected) >= limit {
+			break
+		}
+		fact, found := p.base.Fact(evidence.FactID)
+		if !found {
+			continue
+		}
+		contributes := false
+		for _, entityID := range requested {
+			if _, exists := covered[entityID]; exists || !plannerFactReferencesEntity(fact, entityID) {
+				continue
+			}
+			contributes = true
+		}
+		if !contributes {
+			continue
+		}
+		selected = append(selected, evidence)
+		selectedIDs[evidence.FactID] = struct{}{}
+		for _, entityID := range requested {
+			if plannerFactReferencesEntity(fact, entityID) {
+				covered[entityID] = struct{}{}
+			}
+		}
+	}
+	for _, evidence := range p.selector.Select(result.Conclusion.Evidence, limit) {
+		if len(selected) >= limit {
+			break
+		}
+		if _, found := selectedIDs[evidence.FactID]; found {
+			continue
+		}
+		selected = append(selected, evidence)
+		selectedIDs[evidence.FactID] = struct{}{}
+	}
+	return selected
+}
+
+func plannerFactReferencesEntity(fact domain.Fact, entityID domain.EntityID) bool {
+	if fact.Subject == entityID || (fact.Object.Kind == domain.FactObjectEntity && fact.Object.EntityID == entityID) {
+		return true
+	}
+	for _, contextID := range fact.Context {
+		if contextID == entityID {
+			return true
+		}
+	}
+	return false
 }
 
 func directEvidenceLimit(

@@ -3,6 +3,7 @@ package retrieval
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"time"
 
@@ -17,6 +18,7 @@ const vectorIndexTimeout = 10 * time.Second
 type VectorRetriever struct {
 	embedder  embedding.Embedder
 	documents map[domain.Language][]vectorDocument
+	dimension int
 }
 
 type vectorDocument struct {
@@ -60,6 +62,13 @@ func NewVectorRetriever(base *knowledge.Knowledge, embedder embedding.Embedder) 
 		if len(vectors) != len(documents) {
 			return nil, errors.New("embedder returned the wrong number of vectors")
 		}
+		dimension, err := embedding.ValidateVectors(vectors, r.dimension)
+		if err != nil {
+			return nil, fmt.Errorf("validate %s profile embeddings: %w", lang, err)
+		}
+		if r.dimension == 0 {
+			r.dimension = dimension
+		}
 		for i := range documents {
 			documents[i].vector = vectors[i]
 		}
@@ -80,7 +89,7 @@ func (r *VectorRetriever) Search(query domain.Query, limit int) Ranking {
 	defer cancel()
 	ranking, err := r.SearchContext(ctx, query, limit)
 	if err != nil {
-		return Ranking{Source: SourceVector}
+		return Ranking{Source: SourceVector, ErrorCode: "vector_search_failed"}
 	}
 	return ranking
 }
@@ -90,12 +99,18 @@ func (r *VectorRetriever) SearchContext(ctx context.Context, query domain.Query,
 	if err != nil {
 		return Ranking{Source: SourceVector}, err
 	}
+	if err := embedding.ValidateVector(vector, r.dimension); err != nil {
+		return Ranking{Source: SourceVector}, fmt.Errorf("validate query embedding: %w", err)
+	}
 	values := make([]Candidate, 0, len(r.documents[query.Language]))
 	for _, document := range r.documents[query.Language] {
 		if err := ctx.Err(); err != nil {
 			return Ranking{Source: SourceVector}, err
 		}
-		score := cosine(vector, document.vector)
+		score, err := cosine(vector, document.vector)
+		if err != nil {
+			return Ranking{Source: SourceVector}, err
+		}
 		if score <= 0 {
 			continue
 		}
@@ -104,13 +119,24 @@ func (r *VectorRetriever) SearchContext(ctx context.Context, query domain.Query,
 	return Ranking{Source: SourceVector, Candidates: limitCandidates(values, limit)}, nil
 }
 
-func cosine(a, b []float64) float64 {
+func cosine(a, b []float64) (float64, error) {
 	if len(a) != len(b) {
-		return 0
+		return 0, fmt.Errorf("cosine vector dimensions differ: %d and %d", len(a), len(b))
+	}
+	var normA, normB float64
+	for i := range a {
+		normA = math.Hypot(normA, a[i])
+		normB = math.Hypot(normB, b[i])
+	}
+	if normA == 0 || normB == 0 {
+		return 0, fmt.Errorf("cosine similarity is undefined for a zero vector")
+	}
+	if math.IsNaN(normA) || math.IsNaN(normB) || math.IsInf(normA, 0) || math.IsInf(normB, 0) {
+		return 0, fmt.Errorf("cosine similarity received invalid vector values")
 	}
 	var dot float64
 	for i := range a {
-		dot += a[i] * b[i]
+		dot += (a[i] / normA) * (b[i] / normB)
 	}
-	return math.Max(0, dot)
+	return math.Max(-1, math.Min(1, dot)), nil
 }

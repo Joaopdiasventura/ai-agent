@@ -2,7 +2,7 @@
 
 [Índice](./README.md) | [English](../en/confidence.md) | [Matemática](./mathematics.md)
 
-`internal/confidence` calcula um score determinístico de auditoria. Não é uma probabilidade calibrada. O modo é `claim` quando o plano está ready e o reasoning é supported; é `abstention` quando o plano abstém ou o reasoning é insufficient.
+`internal/confidence` calcula um score heurístico determinístico de diagnóstico, não uma probabilidade calibrada. O score numérico não define um limite de abstenção. O comportamento público segue o reasoning suportado e o plano ready/abstain; o modo da confiança espelha essa decisão.
 
 Todos os scores de confidence usam a mesma forma de média ponderada sobre sinais aplicáveis:
 

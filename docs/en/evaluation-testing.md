@@ -2,42 +2,35 @@
 
 [Index](./README.md) | [Português](../pt/evaluation-testing.md)
 
-`internal/evaluation/data/dev.json` and `test.json` are separate data files with no shared case IDs. Development cases are for iteration. The held-out test file is for final measurement; do not change retrieval settings based on its results. Both include English and Portuguese, paraphrases, a typo, underspecified and unknown questions, abstention cases, and prompt-injection-like out-of-scope questions.
+`internal/evaluation/data/dev.json` and `test.json` are separate, non-overlapping splits. The expanded candidate corpus has 24 development cases and 18 held-out cases, in Portuguese and English. It covers paraphrases, a typo, compound and underspecified wording, unknown profile attributes, out-of-scope requests, employer/role and timeline questions, technology usage, and professional, personal-project, and academic distinctions. The loader checks unique case IDs, supported language and category labels, answerability versus gold IDs, and that every gold fact exists in the versioned profile.
 
-Run the reproducible benchmark and save both a readable terminal summary and JSON report:
-
-```bash
-go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev.json
-go run ./cmd/evaluate -split test -out /tmp/ai-agent-test.json
-```
-
-Each split runs lexical-only, vector-only, and hybrid retrieval with the same examples. The hybrid mode includes lexical, entity, concept, fuzzy, and vector candidates. The current deterministic generator is measured with each retrieval mode. If LLM environment variables are configured, the command also runs the configured provider on the same hybrid cases and records the provider/model and prompt version. That comparison requires a real configured provider; fake providers cover the behavior in tests but do not count as model evaluation.
-
-Metric definitions:
-
-- `recall_at_5` is mean Recall@5 over answerable cases; `mrr` is mean reciprocal rank of the first expected fact.
-- `answer_correctness` is a corpus proxy: expected answerability must match, and an answerable response must cite all expected gold fact IDs. It is not a human semantic judgment.
-- `grounded_answers` is the share of returned answers that carry non-empty cited IDs with corresponding selected source statements. It checks evidence plumbing, not whether every claim has been independently judged by a person.
-- `abstention_accuracy` is measured only on cases marked unanswerable. `answerable_cases`, `answered_cases`, and `abstention_cases` expose the denominators.
-- `language_accuracy` compares the returned language with the case label.
-- The `failures` list labels retrieval misses (`retrieval_miss_at_5`) separately from answer-stage misses such as `gold_fact_not_cited`, unsupported answers, invalid evidence, and language mismatches. Each row includes retrieved and cited fact IDs.
-- Latency is wall time per case. Allocation is process `TotalAlloc` delta per case, not peak resident memory.
-
-Development measurements selected hybrid as the default: lexical-only reached Recall@5 0.833 / MRR 0.567, vector-only 0.667 / 0.621, and hybrid 1.000 / 0.917. The current held-out baseline (10 cases, 8 answerable) produced:
-
-| Retrieval | Recall@5 | MRR | Answer correctness proxy | Grounded answers | Abstention accuracy | Language | ms/case | MB allocated/case |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Lexical | 1.000 | 0.844 | 0.900 | 1.000 | 1.000 | 1.000 | 8.08 | 4.51 |
-| Vector | 0.625 | 0.580 | 1.000 | 1.000 | 1.000 | 1.000 | 7.71 | 4.48 |
-| Hybrid | 1.000 | 0.754 | 1.000 | 1.000 | 1.000 | 1.000 | 8.39 | 4.84 |
-
-The feature-hash vector mode did not improve held-out retrieval quality over lexical retrieval. It missed the expected fact in the top five on 3 of 8 answerable cases. Hybrid tied lexical Recall@5 but had lower MRR. One lexical-only project answer failed the gold-citation proxy. The report marks the LLM provider as unconfigured, so it contains no LLM-versus-deterministic measurement. These small corpus results are descriptive, not evidence of general performance. Checked-in snapshots are [development](../../evaluation/reports/dev-baseline.json) and [held-out](../../evaluation/reports/heldout-baseline.json); timing and allocation can vary by machine.
-
-The repository tests cover schema validation and contradiction rejection, retrieval fusion and vector failure fallback, evidence validation and provider failures, abstention, and concurrent HTTP requests. Run:
+Use development data while tuning. Run the held-out split once after implementation and development work is frozen:
 
 ```bash
 go test ./...
 go test -race ./...
+go vet ./...
+go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v2-final.json
+# Run once, only after the development changes are complete:
+go run ./cmd/evaluate -split test -out evaluation/reports/test-v2-final.json
 ```
 
-The confidence score is an audit heuristic, not a calibrated probability. This project has not been fine-tuned or deployed in production, and no claim is made that hallucinations are eliminated.
+Each split compares lexical-only, vector-only, and hybrid retrieval on the same cases. Hybrid combines lexical, entity, concept, fuzzy, and vector candidates. The deterministic generator runs with each retrieval mode. If provider variables are configured, the benchmark also measures that provider on hybrid cases and records whether it actually generated an answer or fell back. Fake providers test behavior without credentials and are not model evaluation.
+
+Metric definitions:
+
+- `recall_at_5` and `mrr` measure retrieval over answerable cases. MRR uses the first gold fact's rank.
+- `answerability_proxy` is a corpus proxy: returned-answer state must match the label, and an answerable response must cite all gold fact IDs. It is not a human semantic judgment.
+- `false_answers` counts responses on unanswerable cases. `unnecessary_abstentions` counts abstentions on answerable cases. `abstention_accuracy` is measured on unanswerable cases.
+- `grounded_answers` checks that each returned evidence ID has a selected source statement. It checks evidence plumbing, not human semantic entailment.
+- `language_accuracy` compares returned language with the case label. Reports group retrieval and answer metrics by category and language.
+- Per-case metadata includes retrieved and cited IDs, provider and retrieval fallback codes, and failure labels such as `retrieval_miss_at_5`, `gold_fact_not_cited`, and `language_mismatch`.
+- Latency is wall time per case. Allocation is process `TotalAlloc` delta per case, not peak resident memory. Both include the service path measured by the current process and vary by machine.
+
+The existing `evaluation/reports/heldout-baseline.json` is a historical snapshot from the earlier 10-case corpus. It is preserved and is not a measurement of the expanded 18-case candidate split. The v2 reports use new filenames so the historical baseline is not overwritten. Results are descriptive for these small corpora and do not establish general performance.
+
+On the expanded development split, the deterministic hybrid path measured Recall@5 1.000 / MRR 0.844, answerability proxy 1.000, grounding 1.000, abstention accuracy 1.000, and language accuracy 1.000 across 24 cases (18 answerable). Lexical-only measured 0.639 / 0.612; vector-only measured 0.472 / 0.478 and had one unnecessary abstention. The hybrid path had no false answers or unnecessary abstentions in this corpus. Per-category and per-language results, plus latency/allocation, are in [the v2 development report](../../evaluation/reports/dev-v2-final.json). These corpus-labeled values are not human semantic judgments.
+
+The candidate test split was run once after implementation was frozen, with no tuning against its results. On 18 cases (13 answerable), lexical-only measured Recall@5 0.923 / MRR 0.773 / answerability proxy 0.778; vector-only measured 0.769 / 0.738 / 0.833; hybrid measured 0.923 / 0.746 / 0.833. Hybrid grounding and language were 1.000, abstention accuracy was 0.800, with one false answer and no unnecessary abstentions. Hybrid English measured Recall@5 1.000 / MRR 0.806 / proxy 1.000; Portuguese measured 0.857 / 0.695 / 0.667, with one false answer. Category results are recorded in [the final candidate test report](../../evaluation/reports/test-v2-final.json); the project, timeline, and unknown categories contain the hybrid proxy misses. Hybrid latency was 10.07 ms per case and allocation was 5,004,320 bytes per case on this run. The three hybrid case failures were: a GGCompress concurrency answer that omitted its gold fact, a Representa Online role-and-month question that missed the gold facts at rank 5, and an unsupported professional-Python question that received an answer without gold evidence. These results expose remaining answer-selection and abstention gaps. Any future tuning based on this measurement should use a newly authored untouched test split.
+
+The confidence value is a deterministic diagnostic heuristic, not calibrated probability; its numeric score does not set the answer/abstention threshold. This project has not been fine-tuned or deployed in production, and no claim is made that hallucinations are eliminated.

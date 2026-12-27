@@ -24,6 +24,15 @@ type Query struct {
 	Terms         []string
 	Entities      []EntityMatch
 	Concepts      []ConceptMatch
+	Signals       QuerySignals
+}
+
+type QuerySignals struct {
+	RoleRequested           bool
+	EmployerRequested       bool
+	BroadSkillList          bool
+	Compound                bool
+	ExperienceKindRequested bool
 }
 
 func (q Query) HasEntity(entityID EntityID) bool {

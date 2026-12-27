@@ -5,10 +5,11 @@ import (
 )
 
 type Answer struct {
-	Text     string
-	Language domain.Language
-	FactIDs  []domain.FactID
-	Provider string
+	Text         string
+	Language     domain.Language
+	FactIDs      []domain.FactID
+	Provider     string
+	FallbackCode string
 }
 
 func (a Answer) Empty() bool {

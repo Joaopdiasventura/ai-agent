@@ -29,6 +29,7 @@ type Candidate struct {
 type Ranking struct {
 	Source     Source
 	Candidates []Candidate
+	ErrorCode  string
 }
 
 func (r Ranking) Top(limit int) []Candidate {
@@ -54,8 +55,9 @@ func (r Ranking) Top(limit int) []Candidate {
 }
 
 type Result struct {
-	Query    domain.Query
-	Rankings []Ranking
+	Query     domain.Query
+	Rankings  []Ranking
+	Fallbacks []string
 }
 
 func (r Result) Ranking(

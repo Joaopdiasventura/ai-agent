@@ -2,7 +2,7 @@
 
 [Index](./README.md) | [Português](../pt/confidence.md) | [Mathematics](./mathematics.md)
 
-`internal/confidence` computes a deterministic audit score. It is not a calibrated probability. The mode is `claim` when the plan is ready and reasoning is supported; it is `abstention` when the plan abstains or reasoning is insufficient.
+`internal/confidence` computes a deterministic audit score. It is a diagnostic heuristic, not a calibrated probability. The numeric score does not set an abstention threshold. Public response behavior follows the supported reasoning and ready/abstain plan; the confidence mode mirrors that decision.
 
 All confidence scores use the same weighted-average shape over applicable signals:
 

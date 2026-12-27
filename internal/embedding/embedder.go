@@ -2,13 +2,16 @@ package embedding
 
 import (
 	"context"
+	"fmt"
 	"hash/fnv"
 	"math"
 
 	"ai-agent/internal/language"
 )
 
-// Embedder is the narrow boundary for local or remote embedding models.
+// Embedder is the narrow boundary for local or remote embedding models. Each
+// returned vector must be non-empty, finite, non-zero, and dimensionally
+// consistent within a model version.
 type Embedder interface {
 	ModelVersion() string
 	Embed(context.Context, string) ([]float64, error)
@@ -45,11 +48,14 @@ func (h HashEmbedder) Embed(ctx context.Context, text string) ([]float64, error)
 		norm += value * value
 	}
 	if norm == 0 {
-		return vector, nil
+		return nil, fmt.Errorf("embedding vector has zero magnitude")
 	}
 	norm = math.Sqrt(norm)
 	for i := range vector {
 		vector[i] /= norm
+	}
+	if err := ValidateVector(vector, dimensions); err != nil {
+		return nil, err
 	}
 	return vector, nil
 }

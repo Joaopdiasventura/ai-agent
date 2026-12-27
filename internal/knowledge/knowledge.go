@@ -332,6 +332,22 @@ func (k *Knowledge) Fact(id domain.FactID) (domain.Fact, bool) {
 	return fact, found
 }
 
+func (k *Knowledge) IsRoleFact(fact domain.Fact) bool {
+	if fact.Predicate == domain.RelationHasRole {
+		return true
+	}
+	if fact.Predicate != domain.RelationHasExperience || fact.Object.Kind != domain.FactObjectText {
+		return false
+	}
+	for _, entity := range k.EntitiesByType(domain.EntityTypeRole) {
+		if strings.EqualFold(strings.TrimSpace(fact.Object.Text.PT), strings.TrimSpace(entity.Name.PT)) ||
+			strings.EqualFold(strings.TrimSpace(fact.Object.Text.EN), strings.TrimSpace(entity.Name.EN)) {
+			return true
+		}
+	}
+	return false
+}
+
 func (k *Knowledge) Entities() []domain.Entity {
 	result := make([]domain.Entity, 0, len(k.entities))
 

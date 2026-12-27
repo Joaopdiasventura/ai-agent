@@ -20,9 +20,10 @@ type Result struct {
 }
 
 type Evidence struct {
-	FactID    domain.FactID `json:"fact_id"`
-	Statement string        `json:"statement"`
-	Source    string        `json:"source"`
+	FactID         domain.FactID         `json:"fact_id"`
+	Statement      string                `json:"statement"`
+	Source         string                `json:"source"`
+	ExperienceKind domain.ExperienceKind `json:"experience_kind,omitempty"`
 }
 
 func (r Result) EvidenceIDs() []domain.FactID {

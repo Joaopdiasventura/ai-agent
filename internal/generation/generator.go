@@ -43,70 +43,73 @@ func (g *Generator) Generate(
 	}
 
 	var result realization
+	if plan.ExperienceKindRequested {
+		result = realizeExperienceKind(plan, material, targetLanguage)
+	} else {
+		switch plan.Type {
+		case planning.PlanTypeDirect:
+			result =
+				realizeDirect(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	switch plan.Type {
-	case planning.PlanTypeDirect:
-		result =
-			realizeDirect(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeOverview:
+			result =
+				realizeOverview(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeOverview:
-		result =
-			realizeOverview(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeCapability:
+			result =
+				realizeCapability(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeCapability:
-		result =
-			realizeCapability(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeExperience:
+			result =
+				realizeExperience(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeExperience:
-		result =
-			realizeExperience(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeTechnologyUsage:
+			result =
+				realizeTechnologyUsage(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeTechnologyUsage:
-		result =
-			realizeTechnologyUsage(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeComparison:
+			result =
+				realizeComparison(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeComparison:
-		result =
-			realizeComparison(
-				plan,
-				material,
-				targetLanguage,
-			)
+		case planning.PlanTypeList:
+			result =
+				realizeList(
+					plan,
+					material,
+					targetLanguage,
+				)
 
-	case planning.PlanTypeList:
-		result =
-			realizeList(
-				plan,
-				material,
-				targetLanguage,
-			)
-
-	default:
-		return Answer{},
-			fmt.Errorf(
-				"unsupported plan type %s",
-				plan.Type,
-			)
+		default:
+			return Answer{},
+				fmt.Errorf(
+					"unsupported plan type %s",
+					plan.Type,
+				)
+		}
 	}
 
 	result.text =

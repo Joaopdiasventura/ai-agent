@@ -333,6 +333,9 @@ func TestGoCapabilityGeneration(
 			answer.FactIDs,
 		)
 	}
+	if len(answer.FactIDs) != 1 {
+		t.Fatalf("specific capability answer should cite only its direct skill fact, got %v", answer.FactIDs)
+	}
 }
 
 func TestEnglishGoCapabilityGeneration(

@@ -35,7 +35,7 @@ func ConfiguredProviderFromEnv() (Provider, error) {
 		endpoint = "https://api.openai.com/v1/chat/completions"
 	}
 	parsed, err := url.Parse(endpoint)
-	if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" {
+	if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
 		return nil, errors.New("AI_AGENT_LLM_ENDPOINT must be an absolute HTTP URL")
 	}
 	return &OpenAICompatibleProvider{endpoint: endpoint, apiKey: key, model: model, client: &http.Client{Timeout: 8 * time.Second}}, nil
@@ -66,7 +66,7 @@ func (p *OpenAICompatibleProvider) Generate(ctx context.Context, request Provide
 		Role    string `json:"role"`
 		Content string `json:"content"`
 	}{
-		{Role: "system", Content: "Answer only from the supplied evidence. Return JSON with answer, language, and claims; each claim has text and supporting fact_ids. Use exact evidence wording for every claim. If evidence is insufficient, return an empty answer and no claims."},
+		{Role: "system", Content: "Answer only from the supplied evidence. Return JSON with answer, language, and claims; each claim has text and supporting fact_ids that are present in the supplied evidence. Claims may be concise grammatical paraphrases, but every factual term and value must be supported by the cited evidence. Do not add an uncited introduction or conclusion; the answer must contain only the claim texts in order. If evidence is insufficient, return an empty answer and no claims."},
 		{Role: "user", Content: string(userData)},
 	}
 	encoded, err := json.Marshal(body)

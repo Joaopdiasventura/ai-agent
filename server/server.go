@@ -29,7 +29,7 @@ func NewHandler(
 ) http.Handler {
 	mux := http.NewServeMux()
 
-	askHandler := handlers.Aswer(answer)
+	askHandler := handlers.Answer(answer)
 	mux.HandleFunc("/ask", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			WriteJSON(w, http.StatusMethodNotAllowed, handlers.AskResponse{Response: "Method not allowed.", Error: "method_not_allowed"})
@@ -65,27 +65,44 @@ func jsonContentType(next http.Handler) http.Handler {
 
 type requestLimiter struct {
 	mu     sync.Mutex
-	window time.Time
-	count  int
+	tokens float64
+	last   time.Time
+	now    func() time.Time
 }
 
 func rateLimit(next http.Handler) http.Handler {
-	limiter := &requestLimiter{}
+	limiter := newRequestLimiter(time.Now)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		limiter.mu.Lock()
-		now := time.Now()
-		if limiter.window.IsZero() || now.Sub(limiter.window) >= time.Second {
-			limiter.window, limiter.count = now, 0
-		}
-		limiter.count++
-		allowed := limiter.count <= 60
-		limiter.mu.Unlock()
-		if !allowed {
+		if !limiter.allow() {
 			WriteJSON(w, http.StatusTooManyRequests, handlers.AskResponse{Response: "Too many requests.", Error: "rate_limited"})
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func newRequestLimiter(now func() time.Time) *requestLimiter {
+	return &requestLimiter{tokens: 60, now: now}
+}
+
+func (l *requestLimiter) allow() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now()
+	if l.last.IsZero() {
+		l.last = now
+	} else if elapsed := now.Sub(l.last).Seconds(); elapsed > 0 {
+		l.tokens += elapsed * 60
+		if l.tokens > 60 {
+			l.tokens = 60
+		}
+		l.last = now
+	}
+	if l.tokens < 1 {
+		return false
+	}
+	l.tokens--
+	return true
 }
 
 func CORS(next http.Handler) http.Handler {
