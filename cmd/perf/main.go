@@ -17,22 +17,25 @@ import (
 	"ai-agent/internal/domain"
 	"ai-agent/internal/embedding"
 	"ai-agent/internal/index"
-	"ai-agent/internal/knowledge"
 	"ai-agent/internal/ontology"
+	"ai-agent/internal/perfdata"
 	"ai-agent/internal/retrieval"
 )
 
 type report struct {
-	GoVersion  string         `json:"go_version"`
-	GOOS       string         `json:"goos"`
-	GOARCH     string         `json:"goarch"`
-	GOMAXPROCS int            `json:"gomaxprocs"`
-	Requests   int            `json:"requests_per_concurrency"`
-	Corpora    []corpusReport `json:"corpora"`
+	GoVersion      string         `json:"go_version"`
+	GOOS           string         `json:"goos"`
+	GOARCH         string         `json:"goarch"`
+	GOMAXPROCS     int            `json:"gomaxprocs"`
+	WarmupRequests int            `json:"warmup_requests_per_concurrency"`
+	TimedRequests  int            `json:"timed_requests_per_concurrency"`
+	Corpora        []corpusReport `json:"corpora"`
 }
 
 type corpusReport struct {
 	Facts              int                 `json:"facts"`
+	RelevantFacts      int                 `json:"query_relevant_facts"`
+	IrrelevantFacts    int                 `json:"query_irrelevant_facts"`
 	ModelVersion       string              `json:"model_version"`
 	IndexVersion       string              `json:"index_version"`
 	Dimensions         int                 `json:"dimensions"`
@@ -49,28 +52,29 @@ type buildMeasurement struct {
 
 type searchMeasurement struct {
 	Concurrency      int     `json:"concurrency"`
-	Requests         int     `json:"requests"`
+	WarmupRequests   int     `json:"warmup_requests"`
+	TimedRequests    int     `json:"timed_requests"`
 	ThroughputPerSec float64 `json:"throughput_per_sec"`
 	P50NS            int64   `json:"p50_ns"`
+	P50SampleCount   int     `json:"p50_sample_count"`
 	P95NS            int64   `json:"p95_ns"`
+	P95SampleCount   int     `json:"p95_sample_count"`
 	P99NS            int64   `json:"p99_ns"`
+	P99SampleCount   int     `json:"p99_sample_count"`
 	AllocatedBytes   uint64  `json:"allocated_bytes_including_harness"`
 	AllocatedBytesOp uint64  `json:"allocated_bytes_per_request_including_harness"`
 }
 
-type syntheticProfile struct {
-	Version  string                   `json:"version"`
-	Sources  []knowledge.SourceRecord `json:"sources"`
-	Entities []domain.Entity          `json:"entities"`
-	Facts    []domain.Fact            `json:"facts"`
-}
-
 func main() {
-	requests := flag.Int("requests", 200, "searches per concurrency level and corpus size")
+	requests := flag.Int("requests", 1_000, "timed searches per concurrency level and corpus size")
+	warmup := flag.Int("warmup", 100, "untimed warm-up searches per concurrency level and corpus size")
 	concurrencyArg := flag.String("concurrency", "1,4", "comma-separated concurrent workers")
 	flag.Parse()
 	if *requests <= 0 {
 		fail(errors.New("requests must be positive"))
+	}
+	if *warmup < 0 {
+		fail(errors.New("warmup must be zero or positive"))
 	}
 	concurrency, err := parseConcurrency(*concurrencyArg)
 	if err != nil {
@@ -78,15 +82,16 @@ func main() {
 	}
 
 	result := report{
-		GoVersion:  runtime.Version(),
-		GOOS:       runtime.GOOS,
-		GOARCH:     runtime.GOARCH,
-		GOMAXPROCS: runtime.GOMAXPROCS(0),
-		Requests:   *requests,
-		Corpora:    make([]corpusReport, 0, 2),
+		GoVersion:      runtime.Version(),
+		GOOS:           runtime.GOOS,
+		GOARCH:         runtime.GOARCH,
+		GOMAXPROCS:     runtime.GOMAXPROCS(0),
+		WarmupRequests: *warmup,
+		TimedRequests:  *requests,
+		Corpora:        make([]corpusReport, 0, 2),
 	}
 	for _, factCount := range []int{1_000, 10_000} {
-		current, err := measureCorpus(factCount, *requests, concurrency)
+		current, err := measureCorpus(factCount, *warmup, *requests, concurrency)
 		if err != nil {
 			fail(err)
 		}
@@ -99,8 +104,8 @@ func main() {
 	}
 }
 
-func measureCorpus(facts, requests int, concurrency []int) (corpusReport, error) {
-	base, err := syntheticKnowledge(facts)
+func measureCorpus(facts, warmup, requests int, concurrency []int) (corpusReport, error) {
+	base, err := perfdata.SyntheticKnowledge(facts)
 	if err != nil {
 		return corpusReport{}, err
 	}
@@ -128,10 +133,10 @@ func measureCorpus(facts, requests int, concurrency []int) (corpusReport, error)
 		return corpusReport{}, fmt.Errorf("build synthetic %d-fact vector index: %w", facts, err)
 	}
 
-	queryVector := domain.Query{Original: "Which synthetic platform does João know?", Language: domain.LanguageEnglish}
+	queryVector := perfdata.SyntheticQuery()
 	measurements := make([]searchMeasurement, 0, len(concurrency))
 	for _, workers := range concurrency {
-		measurement, err := measureSearch(vector, queryVector, requests, workers)
+		measurement, err := measureSearch(vector, queryVector, warmup, requests, workers)
 		if err != nil {
 			return corpusReport{}, fmt.Errorf("search synthetic %d-fact vector index: %w", facts, err)
 		}
@@ -140,6 +145,8 @@ func measureCorpus(facts, requests int, concurrency []int) (corpusReport, error)
 
 	return corpusReport{
 		Facts:              facts,
+		RelevantFacts:      (facts + 9) / 10,
+		IrrelevantFacts:    facts - (facts+9)/10,
 		ModelVersion:       vector.ModelVersion(),
 		IndexVersion:       vector.IndexVersion(),
 		Dimensions:         embedder.Dimensions,
@@ -150,53 +157,81 @@ func measureCorpus(facts, requests int, concurrency []int) (corpusReport, error)
 	}, nil
 }
 
-func measureSearch(vector *retrieval.VectorRetriever, query domain.Query, requests, concurrency int) (searchMeasurement, error) {
+type searchJob struct{ sample int }
+
+type searchResult struct {
+	sample    int
+	duration  int64
+	errorCode string
+}
+
+func measureSearch(vector *retrieval.VectorRetriever, query domain.Query, warmup, requests, concurrency int) (searchMeasurement, error) {
 	durations := make([]int64, requests)
-	jobs := make(chan int)
-	errorsFound := make(chan error, concurrency)
+	jobs := make(chan searchJob)
+	results := make(chan searchResult, concurrency)
 	var group sync.WaitGroup
 	group.Add(concurrency)
 	for worker := 0; worker < concurrency; worker++ {
 		go func() {
 			defer group.Done()
-			for sample := range jobs {
+			for job := range jobs {
 				started := time.Now()
 				result := vector.Search(query, 20)
-				durations[sample] = time.Since(started).Nanoseconds()
-				if result.ErrorCode != "" {
-					select {
-					case errorsFound <- fmt.Errorf("vector search returned %s", result.ErrorCode):
-					default:
-					}
-				}
+				results <- searchResult{sample: job.sample, duration: time.Since(started).Nanoseconds(), errorCode: result.ErrorCode}
 			}
 		}()
 	}
+	defer func() {
+		close(jobs)
+		group.Wait()
+	}()
 
-	before := totalAllocated()
-	started := time.Now()
-	for sample := range requests {
-		jobs <- sample
-	}
-	close(jobs)
-	group.Wait()
-	elapsed := time.Since(started)
-	allocated := totalAllocated() - before
-	close(errorsFound)
-	for err := range errorsFound {
-		if err != nil {
-			return searchMeasurement{}, err
+	runPhase := func(count int, record []int64) (time.Duration, uint64, error) {
+		before := totalAllocated()
+		started := time.Now()
+		next, inFlight := 0, 0
+		var firstError error
+		for next < count || inFlight > 0 {
+			for next < count && inFlight < concurrency {
+				jobs <- searchJob{sample: next}
+				next++
+				inFlight++
+			}
+			result := <-results
+			inFlight--
+			if record != nil {
+				record[result.sample] = result.duration
+			}
+			if result.errorCode != "" && firstError == nil {
+				firstError = fmt.Errorf("vector search returned %s", result.errorCode)
+			}
 		}
+		elapsed := time.Since(started)
+		allocated := totalAllocated() - before
+		return elapsed, allocated, firstError
+	}
+
+	if _, _, err := runPhase(warmup, nil); err != nil {
+		return searchMeasurement{}, err
+	}
+
+	elapsed, allocated, err := runPhase(requests, durations)
+	if err != nil {
+		return searchMeasurement{}, err
 	}
 
 	sort.Slice(durations, func(i, j int) bool { return durations[i] < durations[j] })
 	return searchMeasurement{
 		Concurrency:      concurrency,
-		Requests:         requests,
+		WarmupRequests:   warmup,
+		TimedRequests:    requests,
 		ThroughputPerSec: float64(requests) / elapsed.Seconds(),
 		P50NS:            percentile(durations, 0.50),
+		P50SampleCount:   len(durations),
 		P95NS:            percentile(durations, 0.95),
+		P95SampleCount:   len(durations),
 		P99NS:            percentile(durations, 0.99),
+		P99SampleCount:   len(durations),
 		AllocatedBytes:   allocated,
 		AllocatedBytesOp: allocated / uint64(requests),
 	}, nil
@@ -209,33 +244,6 @@ func percentile(sortedValues []int64, percentile float64) int64 {
 	index := int(math.Ceil(percentile*float64(len(sortedValues)))) - 1
 	index = max(0, min(index, len(sortedValues)-1))
 	return sortedValues[index]
-}
-
-func syntheticKnowledge(count int) (*knowledge.Knowledge, error) {
-	profile := syntheticProfile{
-		Version: "profile-v1",
-		Sources: []knowledge.SourceRecord{{ID: "synthetic-source", Kind: "resume"}},
-		Entities: []domain.Entity{{
-			ID: "synthetic-person", Type: domain.EntityTypePerson,
-			Name: domain.LocalizedText{PT: "João", EN: "João"},
-		}},
-		Facts: make([]domain.Fact, count),
-	}
-	for i := range profile.Facts {
-		profile.Facts[i] = domain.Fact{
-			ID:      domain.FactID(fmt.Sprintf("synthetic-fact-%06d", i)),
-			Subject: "synthetic-person", Predicate: domain.RelationHasSkill,
-			Object:     domain.TextObject(domain.LocalizedText{PT: "plataforma sintetica", EN: "synthetic platform"}),
-			Category:   domain.FactCategorySkill,
-			Statement:  domain.LocalizedText{PT: "João conhece plataforma sintetica", EN: "João knows a synthetic platform"},
-			Importance: 0.5, Source: "synthetic-source",
-		}
-	}
-	data, err := json.Marshal(profile)
-	if err != nil {
-		return nil, err
-	}
-	return knowledge.NewFromJSON(data)
 }
 
 func totalAllocated() uint64 {

@@ -18,8 +18,16 @@ go test ./internal/retrieval -run '^$' \
   -bench '^BenchmarkSynthetic(IndexConstruction|VectorSearch)$' \
   -benchmem -benchtime=1x -count=1
 
-# Machine-readable synthetic scaling run: 1k and 10k facts, 200 searches at concurrency 1 and 4
-go run ./cmd/perf -requests=200 -concurrency=1,4 > /tmp/ai-agent-perf.json
+# Machine-readable synthetic scaling run: 1k and 10k varied facts
+# 100 warm-up searches and 1,000 timed searches per corpus/concurrency level
+go run ./cmd/perf -requests=1000 -warmup=100 -concurrency=1,4 > /tmp/ai-agent-perf.json
+
+# Existing development quality evaluation; writes its report outside the repository
+go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev.json
+
+# Conservative production observation: fixed target, 120 requests maximum,
+# concurrency 1, at most 1 request/second; confirmation is required
+go run ./cmd/http-bench --confirm-production > /tmp/ai-agent-http-bench.json
 
 # CPU and allocation profiles for query analysis
 go test ./internal/query -run '^$' -bench '^BenchmarkQueryAnalysis$' \
@@ -36,47 +44,105 @@ go test ./internal/agent -run '^$' -bench '^BenchmarkServiceAnswer$' \
   -o /tmp/ai-agent-service.test
 go tool pprof -top /tmp/ai-agent-service.cpu
 go tool pprof -top -alloc_space /tmp/ai-agent-service.mem
+
+# CPU and allocation profiles for the 10k synthetic vector-search benchmark
+go test ./internal/retrieval -run '^$' \
+  -bench '^BenchmarkSyntheticVectorSearch/10000_facts$' \
+  -benchmem -benchtime=1s \
+  -cpuprofile=/tmp/ai-agent-vector.cpu -memprofile=/tmp/ai-agent-vector.mem \
+  -o /tmp/ai-agent-vector.test
+go tool pprof -top /tmp/ai-agent-vector.cpu
+go tool pprof -top -alloc_space /tmp/ai-agent-vector.mem
 ```
 
-`go test -benchmem` reports `ns/op`, `B/op`, and `allocs/op`; `ns/op` can be inverted for approximate operation throughput. The HTTP benchmark runs the actual service and HTTP middleware in process with a fixed, unthrottled token bucket so the configured production rate limit does not cap the benchmark. It is not a network or deployment load test.
+`go test -benchmem` reports `ns/op`, `B/op`, and `allocs/op`; `ns/op` can be inverted for approximate operation throughput. The concurrent HTTP benchmark runs the actual service and middleware in process with a fixed, unthrottled token bucket. It is not a network or deployment load test.
 
-The `cmd/perf` JSON reports index and vector-index build duration and allocations separately from steady-state search. Search throughput and p50/p95/p99 are measured by this local harness. Its allocation totals include the job channel and worker harness. Percentiles are from those timed in-process searches, not production traffic.
+The `cmd/perf` JSON reports lexical-index and vector-index build duration and allocations separately from steady-state retrieval. It warms each worker/corpus configuration before timing. Every percentile includes its sample count. Per-request latency measures `VectorRetriever.Search` inside the worker and excludes queue wait; throughput includes the timed phase's dispatch/collection overhead. Allocation totals include the job channel, workers, result channel, and timing harness; use `go test -benchmem` for per-operation allocations.
+
+`cmd/http-bench` is a separate client-observed production smoke benchmark. Its only CLI target is `https://ai.joaopdias.dev.br/ask`; `--confirm-production` is required. Defaults are 120 total requests, concurrency 1, and 1 request/second. Hard caps are 120 requests, concurrency 2, and 5 requests/second. Each request has a 12-second timeout. It sends the existing JSON `content` field, discards the response body, does not retry, and stops after repeated 429, 5xx, or transport failures. Progress and JSON contain no answer text or evidence. The reported round trips include network, TLS, server, and provider time; this low-rate observation is not a capacity or stress test.
 
 ## Measured results
 
-Measurements were taken on Go 1.27.3, Linux/amd64 under WSL2, AMD Ryzen 5 4600G, 12 logical CPUs (`GOMAXPROCS=12`), and 7.5 GiB total memory (5.0 GiB reported available). Provider variables were unset. Benchmarks used the local 256-dimensional feature-hash baseline. Results are process-local and can vary with CPU scheduling and background load.
+Measurements were taken on Go 1.27.3, Linux/amd64 under WSL2, AMD Ryzen 5 4600G, 12 logical CPUs (`GOMAXPROCS=12`), and 7.5 GiB total memory (4.6 GiB reported available). Provider variables were unset. Benchmarks used the local 256-dimensional feature-hash baseline. Results are process-local and can vary with CPU scheduling and background load.
 
-The component benchmarks use the same fixed questions before and after. The old and current query/service runs used three-second benchmark windows. The vector baseline was rerun against the original vector implementation with the same three-second command; its current run uses the normalized index.
+The component table preserves earlier recorded baselines and reports current-checkout results. The direct comparison for this bounded top-K change, using matching commands and fixtures, is shown separately below.
 
 | Path | Before | After | Change |
 | --- | ---: | ---: | ---: |
 | Query analysis | 16.41 ms, 6,630,807 B, 94,062 allocs/op | 0.77 ms, 22,521 B, 442 allocs/op | 95% lower time, 99.7% fewer bytes |
-| Vector retrieval | 0.903 ms, 38,307 B, 18 allocs/op | 0.086 ms, 40,352 B, 19 allocs/op | 90% lower time; one extra query-vector allocation |
-| Full `Service.Answer` | 5.414 ms, 1,802,810 B, 22,491 allocs/op | 1.069 ms, 555,419 B, 3,067 allocs/op | 80% lower time, 69% fewer bytes |
+| Vector retrieval | 0.903 ms, 38,307 B, 18 allocs/op | 0.076 ms, 15,776 B, 18 allocs/op | 92% lower time, 59% fewer bytes |
+| Full `Service.Answer` | 5.414 ms, 1,802,810 B, 22,491 allocs/op | 1.055 ms, 530,836 B, 3,066 allocs/op | 81% lower time, 71% fewer bytes |
 
 Other current-checkout component results from the same three-second benchmark command:
 
 | Path | Latency | Allocated bytes/op | Allocs/op |
 | --- | ---: | ---: | ---: |
-| Lexical retrieval | 0.265 ms | 210,504 | 540 |
-| Hybrid retrieval | 0.484 ms | 308,809 | 857 |
-| Hybrid ranking | 0.255 ms | 222,361 | 1,589 |
-| Concurrent HTTP handler (`GOMAXPROCS=12`) | 0.394 ms/op | 566,921 | 3,120 |
+| Lexical retrieval | 0.274 ms | 210,505 | 540 |
+| Hybrid retrieval | 0.463 ms | 284,234 | 856 |
+| Hybrid ranking | 0.256 ms | 222,362 | 1,589 |
+| Concurrent HTTP handler (`GOMAXPROCS=12`) | 0.426 ms/op | 541,715 | 3,117 |
 
-The evaluation harness ran on the existing 24-case development split before and after. Hybrid retrieval remained at Recall@5 1.000, MRR 0.844, answerability proxy 1.000, grounding 1.000, abstention accuracy 1.000, and language accuracy 1.000. Its reported per-case latency/allocation changed from 13.896 ms / 4,913,474 B to 1.692 ms / 647,806 B. These evaluation numbers include `Debug` output and per-case runtime allocation accounting, so they are distinct from `Service.Answer` benchmark numbers. No questions or labels changed.
+For the bounded top-K change, the existing 24-case development split was run against the committed vector implementation and again after the change. Hybrid quality was identical: Recall@5 1.000, MRR 0.844, answerability proxy 1.000, grounding 1.000, abstention accuracy 1.000, language accuracy 1.000, zero false answers, and zero unnecessary abstentions. This process-local run measured 3.413 ms / 648,101 B per case before and 1.830 ms / 625,002 B after. These measurements are noisy and include evaluation/debug accounting; the quality metrics and focused equivalence tests are the behavior check. The evaluation datasets were unchanged.
 
-The held-out split was run once as a final regression check after development work was complete. Its quality metrics matched the existing 18-case report: hybrid Recall@5 0.923, MRR 0.746, answerability proxy 0.833, grounding 1.000, abstention accuracy 0.800, and language accuracy 1.000, with one false answer and no unnecessary abstentions. The current process run measured 1.899 ms / 641,784 B per case. No thresholds or code were adjusted from held-out results; the checked-in report was left unchanged.
+The checked-in held-out report remains unchanged and contains 18 cases. It is reference data only; it was not rerun or used to tune this change.
 
-The synthetic results below use 256-dimensional `feature-hash-token-v1` vectors, one synthetic record per fact, and 200 steady-state vector searches per concurrency level. Each profile statement is intentionally repeated. This is a performance workload, not an answer-quality test.
+The direct before/after runs below used the same command, host, varied synthetic fixture, 100 warm-up searches, and 1,000 timed searches per concurrency/corpus. The shared fixture in `internal/perfdata` is used by both `cmd/perf` and the Go retrieval benchmarks. The local 256-dimensional `feature-hash-token-v1` embedder uses index version `profile-v1/feature-hash-token-v1`. Each corpus contains 10% Kafka message-processing facts relevant to the fixed query and 90% varied distractor topics, with unique statement suffixes. These synthetic facts exist only in benchmark fixtures; this is a retrieval performance workload, not an answer-quality test. All percentiles below have 1,000 samples.
 
-| Facts | Lexical index build | Vector index build | Concurrency | Throughput | p50 | p95 | p99 | Allocated bytes/search* |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1,000 | 22.2 ms / 8.34 MB | 22.3 ms / 9.97 MB | 1 | 3,214 searches/s | 0.263 ms | 0.372 ms | 0.726 ms | 138,896 |
-| 1,000 | 22.2 ms / 8.34 MB | 22.3 ms / 9.97 MB | 4 | 9,272 searches/s | 0.259 ms | 1.187 ms | 1.599 ms | 138,958 |
-| 10,000 | 709.8 ms / 100.43 MB | 187.5 ms / 102.32 MB | 1 | 300 searches/s | 3.097 ms | 3.887 ms | 5.350 ms | 1,293,969 |
-| 10,000 | 709.8 ms / 100.43 MB | 187.5 ms / 102.32 MB | 4 | 818 searches/s | 4.107 ms | 8.712 ms | 15.919 ms | 1,293,973 |
+| Facts | Concurrency | Throughput before → after | p50 before → after | p95 before → after | p99 before → after | B/search before → after* |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 1 | 1,350.8 → 3,164.0/s | 0.665 → 0.276 ms | 0.895 → 0.365 ms | 1.996 → 0.491 ms | 138,992 → 7,920 |
+| 1,000 | 4 | 5,321.2 → 14,262.0/s | 0.605 → 0.238 ms | 1.201 → 0.298 ms | 2.876 → 0.471 ms | 138,994 → 7,926 |
+| 10,000 | 1 | 115.0 → 343.7/s | 8.208 → 2.825 ms | 10.360 → 3.108 ms | 13.863 → 3.306 ms | 1,294,064 → 7,920 |
+| 10,000 | 4 | 325.9 → 1,310.0/s | 11.726 → 2.904 ms | 15.215 → 3.551 ms | 28.412 → 3.860 ms | 1,294,064 → 7,920 |
 
-\*Allocation is the process `TotalAlloc` delta divided by requests and includes the scale harness. The synthetic command measures vector retrieval only. `Service` is currently initialized from the checked-in profile, so full answering is measured on that profile rather than by injecting synthetic facts into a separate service architecture. The largest attempted synthetic corpus was 10,000 facts: its lexical-index build allocated about 100 MB and vector-index construction about 102 MB. A 100,000-fact build was not attempted because the existing indexes retain per-language documents and postings and the larger build would have materially higher peak memory on this environment.
+\*Allocation is the process `TotalAlloc` delta divided by timed requests and includes the job/result channels, workers, and timing harness. The standard Go benchmark remains the primary per-operation allocator measurement. `cmd/perf` measures vector retrieval; `Service` remains based on the checked-in profile rather than synthetic records.
+
+The unprofiled `go test -benchmem` synthetic benchmark gave these results with `-benchtime=2s`:
+
+| Facts | Before top-K | After top-K |
+| ---: | ---: | ---: |
+| 1,000 | 0.671 ms, 138,992 B, 21 allocs/op | 0.254 ms, 7,920 B, 20 allocs/op |
+| 10,000 | 11.289 ms, 1,294,064 B, 21 allocs/op | 2.820 ms, 7,920 B, 20 allocs/op |
+
+The small checked-in-profile `BenchmarkVectorRetrieval` measured 82.7 µs / 40,352 B / 19 allocs before and 73.9 µs / 15,776 B / 18 allocs in the final two-second repeat. An earlier post-change repeat measured 86.2 µs. The latency varies on this small profile, so no stable speedup is claimed; allocation is 61% lower. The synthetic workload shows the large-candidate case where the bounded heap materially reduces allocations and search time.
+
+Separate index-build measurements from the local JSON runs were: 1k facts, lexical 43.2 ms / 14.69 MB before and 43.1 ms / 14.69 MB in the final repeat, vector 26.7 ms / 11.46 MB before and 27.3 ms / 11.46 MB in the final repeat; 10k facts, lexical 876.6 ms / 165.30 MB before and 992.7 ms / 165.31 MB in the final repeat, vector 214.0 ms / 117.41 MB before and 256.0 ms / 117.41 MB in the final repeat. These single-run construction times are noisy and show no consistent improvement; top-K only changes steady-state candidate retention.
+
+For the 10k standard benchmark, CPU and allocation profiles were also collected before and after with `-benchtime=1s`. Before the change, `VectorRetriever.SearchContext` accounted for 272.09 MB (19.9%) of sampled `alloc_space`; it did not appear in the post-change top allocation list. The profiled benchmark itself measured 14.153 ms / 1,294,064 B before and 2.693 ms / 7,920 B after; profiled timings include profiler overhead and should not be compared with the unprofiled table. The post-change CPU profile showed normalized dot products as the largest vector-search CPU cost. 100,000 facts were not attempted: the measured 10k builds already allocated roughly 165 MB for the lexical index and 117 MB for the vector index.
+
+The production smoke command was run on the environment above at its defaults against `https://ai.joaopdias.dev.br/ask`, starting at `2027-01-01T23:01:31.085483056Z`. Two requests were sent about one second apart, both returned HTTP 429, and the benchmark stopped on the repeated rate limit. The machine-readable report recorded 0 successes, 2 failures, 2 rate-limited responses, 2 non-2xx responses, no timeouts, and `{"429":2}` in the status distribution. Client-observed p50 was 19.391 ms and p95/p99 were 403.455 ms (2 samples each); throughput was 1.961 completed requests/s over the short run. This is a two-sample rate-limit observation, not a latency estimate for successful API answers.
+
+Example report excerpt:
+
+```json
+{
+  "target_url": "https://ai.joaopdias.dev.br/ask",
+  "started_at_utc": "2027-01-01T23:01:31.085483056Z",
+  "go_version": "go1.27.3",
+  "goos": "linux",
+  "goarch": "amd64",
+  "gomaxprocs": 12,
+  "configured_request_count": 120,
+  "request_count": 2,
+  "concurrency": 1,
+  "configured_rate_per_second": 1,
+  "successful_requests": 0,
+  "failed_requests": 2,
+  "rate_limited_requests": 2,
+  "non_2xx_responses": 2,
+  "timed_out_requests": 0,
+  "http_status_distribution": {"429": 2},
+  "throughput_requests_per_second": 1.961,
+  "p50_ns": 19390923,
+  "p95_ns": 403454672,
+  "p99_ns": 403454672,
+  "p50_sample_count": 2,
+  "p95_sample_count": 2,
+  "p99_sample_count": 2,
+  "stopped_early": true,
+  "stop_reason": "repeated_http_429"
+}
+```
 
 ## What changed and what remains
 

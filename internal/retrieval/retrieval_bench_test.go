@@ -2,16 +2,14 @@ package retrieval
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"strconv"
 	"testing"
 
-	"ai-agent/internal/domain"
 	"ai-agent/internal/embedding"
 	"ai-agent/internal/index"
 	"ai-agent/internal/knowledge"
 	"ai-agent/internal/ontology"
+	"ai-agent/internal/perfdata"
 	"ai-agent/internal/query"
 )
 
@@ -85,7 +83,7 @@ func BenchmarkSyntheticVectorSearch(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			currentQuery := analyzer.Analyze("Which synthetic platform does João know?")
+			currentQuery := analyzer.Analyze(perfdata.SyntheticQuery().Original)
 			b.ReportAllocs()
 			b.ReportMetric(float64(facts), "facts")
 			b.ReportMetric(256, "dims")
@@ -97,48 +95,11 @@ func BenchmarkSyntheticVectorSearch(b *testing.B) {
 	}
 }
 
-type syntheticProfile struct {
-	Version  string                   `json:"version"`
-	Sources  []knowledge.SourceRecord `json:"sources"`
-	Entities []domain.Entity          `json:"entities"`
-	Facts    []domain.Fact            `json:"facts"`
-}
-
 func syntheticKnowledge(b *testing.B, count int) *knowledge.Knowledge {
 	b.Helper()
-	profile := syntheticProfile{
-		Version: "profile-v1",
-		Sources: []knowledge.SourceRecord{{ID: "synthetic-source", Kind: "resume"}},
-		Entities: []domain.Entity{{
-			ID:   "synthetic-person",
-			Type: domain.EntityTypePerson,
-			Name: domain.LocalizedText{PT: "João", EN: "João"},
-		}},
-		Facts: make([]domain.Fact, count),
-	}
-	for i := range profile.Facts {
-		id := fmt.Sprintf("synthetic-fact-%06d", i)
-		profile.Facts[i] = domain.Fact{
-			ID:        domain.FactID(id),
-			Subject:   "synthetic-person",
-			Predicate: domain.RelationHasSkill,
-			Object: domain.TextObject(domain.LocalizedText{
-				PT: "plataforma sintetica",
-				EN: "synthetic platform",
-			}),
-			Category:   domain.FactCategorySkill,
-			Statement:  domain.LocalizedText{PT: "João conhece plataforma sintetica", EN: "João knows a synthetic platform"},
-			Importance: 0.5,
-			Source:     "synthetic-source",
-		}
-	}
-	data, err := json.Marshal(profile)
+	base, err := perfdata.SyntheticKnowledge(count)
 	if err != nil {
-		b.Fatal(err)
-	}
-	base, err := knowledge.NewFromJSON(data)
-	if err != nil {
-		b.Fatal(err)
+		b.Fatalf("build synthetic %d-fact knowledge: %v", count, err)
 	}
 	return base
 }

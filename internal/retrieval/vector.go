@@ -108,8 +108,13 @@ func (r *VectorRetriever) SearchContext(ctx context.Context, query domain.Query,
 	if !normalizeVector(queryVector) {
 		return Ranking{Source: SourceVector}, errors.New("cosine similarity received invalid vector values")
 	}
-	values := make([]Candidate, 0, len(r.documents[query.Language]))
-	for _, document := range r.documents[query.Language] {
+	limit = max(limit, 0)
+	documents := r.documents[query.Language]
+	var values []Candidate
+	if limit > 0 && len(documents) > 0 {
+		values = make([]Candidate, 0, min(limit, len(documents)))
+	}
+	for _, document := range documents {
 		if err := ctx.Err(); err != nil {
 			return Ranking{Source: SourceVector}, err
 		}
@@ -122,9 +127,63 @@ func (r *VectorRetriever) SearchContext(ctx context.Context, query domain.Query,
 		if score <= 0 {
 			continue
 		}
-		values = append(values, Candidate{FactID: document.factID, Language: query.Language, Score: score, Source: SourceVector})
+		values = retainTopCandidate(values, Candidate{FactID: document.factID, Language: query.Language, Score: score, Source: SourceVector}, limit)
 	}
-	return Ranking{Source: SourceVector, Candidates: limitCandidates(values, limit)}, nil
+	if len(values) == 0 {
+		return Ranking{Source: SourceVector}, nil
+	}
+	sortCandidates(values)
+	return Ranking{Source: SourceVector, Candidates: values}, nil
+}
+
+func retainTopCandidate(values []Candidate, candidate Candidate, limit int) []Candidate {
+	if limit <= 0 {
+		return values
+	}
+	if len(values) < limit {
+		values = append(values, candidate)
+		for child := len(values) - 1; child > 0; {
+			parent := (child - 1) / 2
+			if !candidateWorse(values[child], values[parent]) {
+				break
+			}
+			values[child], values[parent] = values[parent], values[child]
+			child = parent
+		}
+		return values
+	}
+	if !candidateBetter(candidate, values[0]) {
+		return values
+	}
+	values[0] = candidate
+	for parent := 0; ; {
+		left := 2*parent + 1
+		if left >= len(values) {
+			break
+		}
+		worst := left
+		right := left + 1
+		if right < len(values) && candidateWorse(values[right], values[left]) {
+			worst = right
+		}
+		if !candidateWorse(values[worst], values[parent]) {
+			break
+		}
+		values[parent], values[worst] = values[worst], values[parent]
+		parent = worst
+	}
+	return values
+}
+
+func candidateBetter(left, right Candidate) bool {
+	if left.Score != right.Score {
+		return left.Score > right.Score
+	}
+	return left.FactID < right.FactID
+}
+
+func candidateWorse(left, right Candidate) bool {
+	return candidateBetter(right, left)
 }
 
 func normalizeVector(vector []float64) bool {

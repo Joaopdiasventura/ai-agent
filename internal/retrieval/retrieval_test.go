@@ -3,7 +3,9 @@ package retrieval
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
+	"reflect"
 	"testing"
 
 	"ai-agent/internal/domain"
@@ -196,6 +198,111 @@ func TestNormalizedVectorDotMatchesCosineAndSearchKeepsExternalScale(t *testing.
 	}
 }
 
+func TestBoundedVectorTopKMatchesFullSortAndTieOrdering(t *testing.T) {
+	candidates := []Candidate{
+		{FactID: "fact-z", Score: 0.75, Source: SourceVector},
+		{FactID: "fact-d", Score: 0.9, Source: SourceVector},
+		{FactID: "fact-c", Score: 0.75, Source: SourceVector},
+		{FactID: "fact-a", Score: 0.9, Source: SourceVector},
+		{FactID: "fact-b", Score: 0.75, Source: SourceVector},
+		{FactID: "fact-x", Score: 0.1, Source: SourceVector},
+		{FactID: "fact-y", Score: 0.75, Source: SourceVector},
+	}
+	for _, limit := range []int{-2, 0, 1, 2, 3, len(candidates), len(candidates) + 4} {
+		t.Run(fmt.Sprintf("limit_%d", limit), func(t *testing.T) {
+			var bounded []Candidate
+			for _, candidate := range candidates {
+				bounded = retainTopCandidate(bounded, candidate, limit)
+			}
+			sortCandidates(bounded)
+			want := limitCandidates(append([]Candidate(nil), candidates...), limit)
+			if !reflect.DeepEqual(bounded, want) {
+				t.Fatalf("bounded top-K = %#v, full sort = %#v", bounded, want)
+			}
+		})
+	}
+}
+
+func TestVectorSearchLimitsEmptyAndInvalidInputs(t *testing.T) {
+	base, err := knowledge.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := domain.Query{Original: "query", Language: domain.LanguageEnglish}
+	vector, err := NewVectorRetriever(base, scaledTestEmbedder{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := make([]Candidate, 0, len(vector.documents[domain.LanguageEnglish]))
+	for _, document := range vector.documents[domain.LanguageEnglish] {
+		all = append(all, Candidate{FactID: document.factID, Language: query.Language, Score: 0.6, Source: SourceVector})
+	}
+	for _, limit := range []int{-1, 0, 1, 4, len(all), len(all) + 2} {
+		got, err := vector.SearchContext(context.Background(), query, limit)
+		if err != nil {
+			t.Fatalf("limit %d: %v", limit, err)
+		}
+		want := limitCandidates(append([]Candidate(nil), all...), limit)
+		if !reflect.DeepEqual(got.Candidates, want) {
+			t.Errorf("limit %d: got %#v, want %#v", limit, got.Candidates, want)
+		}
+	}
+
+	empty, err := NewVectorRetriever(base, queryOverrideEmbedder{query: []float64{1, 0}, document: []float64{0, 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := empty.SearchContext(context.Background(), query, 5)
+	if err != nil || len(result.Candidates) != 0 {
+		t.Fatalf("orthogonal search = %#v, err=%v; want empty result", result, err)
+	}
+
+	for _, test := range []struct {
+		name     string
+		queryVec []float64
+	}{
+		{name: "zero", queryVec: []float64{0, 0}},
+		{name: "non_finite", queryVec: []float64{math.NaN(), 1}},
+		{name: "dimension_mismatch", queryVec: []float64{1, 0, 0}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			invalid, err := NewVectorRetriever(base, queryOverrideEmbedder{query: test.queryVec, document: []float64{0, 1}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := invalid.SearchContext(context.Background(), query, 5); err == nil {
+				t.Fatal("expected invalid query vector error")
+			}
+		})
+	}
+	for _, test := range []struct {
+		name        string
+		documentVec []float64
+	}{
+		{name: "zero_document", documentVec: []float64{0, 0}},
+		{name: "non_finite_document", documentVec: []float64{math.NaN(), 1}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := NewVectorRetriever(base, queryOverrideEmbedder{
+				query: []float64{1, 0}, document: test.documentVec,
+			}); err == nil {
+				t.Fatal("expected invalid document vector error")
+			}
+		})
+	}
+
+	large, err := NewVectorRetriever(base, queryOverrideEmbedder{
+		query:    []float64{1, 0},
+		document: []float64{math.MaxFloat64, math.MaxFloat64},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := large.SearchContext(context.Background(), query, 5); err == nil {
+		t.Fatal("expected a non-finite document norm to fail search")
+	}
+}
+
 func TestVectorIndexNormalizationDoesNotMutateEmbedderBuffer(t *testing.T) {
 	base, err := knowledge.New()
 	if err != nil {
@@ -231,6 +338,22 @@ func (e *sharedVectorEmbedder) Embed(ctx context.Context, text string) ([]float6
 		return nil, err
 	}
 	return e.vector, nil
+}
+
+type queryOverrideEmbedder struct {
+	query    []float64
+	document []float64
+}
+
+func (queryOverrideEmbedder) ModelVersion() string { return "test-query-override-v1" }
+func (e queryOverrideEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if text == "query" {
+		return e.query, nil
+	}
+	return e.document, nil
 }
 
 func TestVectorIndexBatchesStatementsAndExcludesSensitiveFacts(t *testing.T) {
