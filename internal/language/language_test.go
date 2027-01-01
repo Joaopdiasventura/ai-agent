@@ -566,3 +566,24 @@ func TestFuzzySimilarityRejectsUnrelatedWords(
 		)
 	}
 }
+
+func TestPreparedFuzzySimilarityMatchesExistingScoring(t *testing.T) {
+	pairs := [][2]string{
+		{"Kubernets", "Kubernetes"},
+		{"concorrencia", "concorrência"},
+		{"distributed systems", "distributed system"},
+		{"postgres", "postgresql"},
+		{"", ""},
+		{"unrelated", "qwerty"},
+	}
+	for _, pair := range pairs {
+		want := max(
+			CharacterNGramSimilarity(pair[0], pair[1], 3, 4),
+			EditSimilarity(pair[0], pair[1]),
+		)
+		got := PrepareFuzzy(pair[0]).Similarity(PrepareFuzzy(pair[1]))
+		if got != want {
+			t.Errorf("prepared similarity for %q and %q = %.15f, want %.15f", pair[0], pair[1], got, want)
+		}
+	}
+}

@@ -22,8 +22,9 @@ type VectorRetriever struct {
 }
 
 type vectorDocument struct {
-	factID domain.FactID
-	vector []float64
+	factID     domain.FactID
+	vector     []float64
+	normalized bool
 }
 
 func NewVectorRetriever(base *knowledge.Knowledge, embedder embedding.Embedder) (*VectorRetriever, error) {
@@ -70,7 +71,8 @@ func NewVectorRetriever(base *knowledge.Knowledge, embedder embedding.Embedder) 
 			r.dimension = dimension
 		}
 		for i := range documents {
-			documents[i].vector = vectors[i]
+			documents[i].vector = append([]float64(nil), vectors[i]...)
+			documents[i].normalized = normalizeVector(documents[i].vector)
 		}
 		r.documents[lang] = documents
 	}
@@ -102,21 +104,49 @@ func (r *VectorRetriever) SearchContext(ctx context.Context, query domain.Query,
 	if err := embedding.ValidateVector(vector, r.dimension); err != nil {
 		return Ranking{Source: SourceVector}, fmt.Errorf("validate query embedding: %w", err)
 	}
+	queryVector := append([]float64(nil), vector...)
+	if !normalizeVector(queryVector) {
+		return Ranking{Source: SourceVector}, errors.New("cosine similarity received invalid vector values")
+	}
 	values := make([]Candidate, 0, len(r.documents[query.Language]))
 	for _, document := range r.documents[query.Language] {
 		if err := ctx.Err(); err != nil {
 			return Ranking{Source: SourceVector}, err
 		}
-		score, err := cosine(vector, document.vector)
-		if err != nil {
-			return Ranking{Source: SourceVector}, err
+		if !document.normalized {
+			if _, err := cosine(vector, document.vector); err != nil {
+				return Ranking{Source: SourceVector}, err
+			}
 		}
+		score := normalizedDot(queryVector, document.vector)
 		if score <= 0 {
 			continue
 		}
 		values = append(values, Candidate{FactID: document.factID, Language: query.Language, Score: score, Source: SourceVector})
 	}
 	return Ranking{Source: SourceVector, Candidates: limitCandidates(values, limit)}, nil
+}
+
+func normalizeVector(vector []float64) bool {
+	var norm float64
+	for _, value := range vector {
+		norm = math.Hypot(norm, value)
+	}
+	if norm == 0 || math.IsNaN(norm) || math.IsInf(norm, 0) {
+		return false
+	}
+	for i := range vector {
+		vector[i] /= norm
+	}
+	return true
+}
+
+func normalizedDot(a, b []float64) float64 {
+	var dot float64
+	for i := range a {
+		dot += a[i] * b[i]
+	}
+	return math.Max(-1, math.Min(1, dot))
 }
 
 func cosine(a, b []float64) (float64, error) {

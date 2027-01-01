@@ -9,14 +9,41 @@ import (
 )
 
 type ConceptExtractor struct {
-	currentOntology *ontology.Ontology
+	aliases map[domain.Language][]preparedConceptAlias
+}
+
+type preparedConceptAlias struct {
+	alias      ontology.Alias
+	fuzzy      language.PreparedFuzzy
+	runeLength int
+	singleWord bool
+	tokenCount int
 }
 
 func NewConceptExtractor(
 	currentOntology *ontology.Ontology,
 ) *ConceptExtractor {
+	aliases := make(map[domain.Language][]preparedConceptAlias, 3)
+	for _, targetLanguage := range []domain.Language{
+		domain.LanguagePortuguese,
+		domain.LanguageEnglish,
+		domain.LanguageUnknown,
+	} {
+		values := currentOntology.Aliases(targetLanguage)
+		prepared := make([]preparedConceptAlias, 0, len(values))
+		for _, alias := range values {
+			prepared = append(prepared, preparedConceptAlias{
+				alias:      alias,
+				fuzzy:      language.PrepareFuzzy(alias.Normalized),
+				runeLength: runeLength(alias.Normalized),
+				singleWord: isSingleToken(alias.Normalized),
+				tokenCount: len(language.TokenizeNormalized(alias.Normalized)),
+			})
+		}
+		aliases[targetLanguage] = prepared
+	}
 	return &ConceptExtractor{
-		currentOntology: currentOntology,
+		aliases: aliases,
 	}
 }
 
@@ -29,12 +56,10 @@ func (c *ConceptExtractor) Extract(
 		map[domain.ConceptID]domain.ConceptMatch,
 	)
 
-	aliases :=
-		c.currentOntology.Aliases(
-			targetLanguage,
-		)
+	aliases := c.aliases[targetLanguage]
 
-	for _, alias := range aliases {
+	for _, preparedAlias := range aliases {
+		alias := preparedAlias.alias
 		if !containsPhrase(
 			normalized,
 			alias.Normalized,
@@ -44,12 +69,7 @@ func (c *ConceptExtractor) Extract(
 
 		score := alias.Weight
 
-		aliasTokens :=
-			language.TokenizeNormalized(
-				alias.Normalized,
-			)
-
-		if len(aliasTokens) > 1 {
+		if preparedAlias.tokenCount > 1 {
 			score = maximum(
 				score,
 				0.98,
@@ -67,16 +87,19 @@ func (c *ConceptExtractor) Extract(
 	}
 
 	for _, term := range terms {
-		if runeLength(term) < 5 {
+		termLength := runeLength(term)
+		if termLength < 5 {
 			continue
 		}
+		preparedTerm := language.PrepareFuzzy(term)
 
-		for _, alias := range aliases {
-			if !isSingleToken(alias.Normalized) {
+		for _, preparedAlias := range aliases {
+			alias := preparedAlias.alias
+			if !preparedAlias.singleWord {
 				continue
 			}
 
-			if runeLength(alias.Normalized) < 5 {
+			if preparedAlias.runeLength < 5 {
 				continue
 			}
 
@@ -84,11 +107,7 @@ func (c *ConceptExtractor) Extract(
 				continue
 			}
 
-			similarity :=
-				language.FuzzySimilarity(
-					term,
-					alias.Normalized,
-				)
+			similarity := preparedTerm.Similarity(preparedAlias.fuzzy)
 
 			if similarity <
 				conceptFuzzyThreshold(

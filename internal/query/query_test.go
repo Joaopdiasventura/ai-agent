@@ -79,6 +79,26 @@ func TestPortugueseComparisonQuery(
 	}
 }
 
+func TestContainsPhraseUsesTokenBoundaries(t *testing.T) {
+	tests := []struct {
+		text   string
+		phrase string
+		want   bool
+	}{
+		{text: "what is go used for", phrase: "go", want: true},
+		{text: "what is golang used for", phrase: "go", want: false},
+		{text: "distributed systems design", phrase: "distributed systems", want: true},
+		{text: "undistributed systems design", phrase: "distributed systems", want: false},
+		{text: "systems distributed", phrase: "distributed systems", want: false},
+		{text: "go go", phrase: "go", want: true},
+	}
+	for _, test := range tests {
+		if got := containsPhrase(test.text, test.phrase); got != test.want {
+			t.Errorf("containsPhrase(%q, %q) = %t, want %t", test.text, test.phrase, got, test.want)
+		}
+	}
+}
+
 func TestEnglishKafkaUsageQuery(
 	t *testing.T,
 ) {

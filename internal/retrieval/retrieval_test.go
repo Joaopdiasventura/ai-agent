@@ -143,6 +143,96 @@ func TestCosineUsesVectorDirectionAndRejectsInvalidVectors(t *testing.T) {
 	}
 }
 
+func TestNormalizedVectorDotMatchesCosineAndSearchKeepsExternalScale(t *testing.T) {
+	pairs := []struct {
+		left  []float64
+		right []float64
+	}{
+		{left: []float64{1, 2, 3}, right: []float64{10, 20, 30}},
+		{left: []float64{4, -2, 7}, right: []float64{-1, 3, 2}},
+		{left: []float64{0.25, -0.75}, right: []float64{9, 1}},
+	}
+	for _, pair := range pairs {
+		want, err := cosine(pair.left, pair.right)
+		if err != nil {
+			t.Fatal(err)
+		}
+		left := append([]float64(nil), pair.left...)
+		right := append([]float64(nil), pair.right...)
+		if !normalizeVector(left) || !normalizeVector(right) {
+			t.Fatal("expected finite non-zero vectors to normalize")
+		}
+		got := normalizedDot(left, right)
+		if math.Abs(got-want) > 1e-15 {
+			t.Errorf("normalized dot = %.16f, cosine = %.16f", got, want)
+		}
+	}
+
+	base, err := knowledge.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vector, err := NewVectorRetriever(base, scaledTestEmbedder{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, document := range vector.documents[domain.LanguageEnglish] {
+		if math.Abs(document.vector[0]-0.6) > 1e-15 || math.Abs(document.vector[1]-0.8) > 1e-15 {
+			t.Fatalf("stored document vector was not normalized: %v", document.vector)
+		}
+	}
+	result, err := vector.SearchContext(context.Background(), domain.Query{Original: "query", Language: domain.LanguageEnglish}, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Candidates) == 0 || math.Abs(result.Candidates[0].Score-0.6) > 1e-15 {
+		t.Fatalf("search score = %#v, want cosine score 0.6", result.Candidates)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := vector.SearchContext(ctx, domain.Query{Original: "query", Language: domain.LanguageEnglish}, 5); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled vector search error = %v", err)
+	}
+}
+
+func TestVectorIndexNormalizationDoesNotMutateEmbedderBuffer(t *testing.T) {
+	base, err := knowledge.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	embedder := &sharedVectorEmbedder{vector: []float64{3, 4}}
+	if _, err := NewVectorRetriever(base, embedder); err != nil {
+		t.Fatal(err)
+	}
+	if embedder.vector[0] != 3 || embedder.vector[1] != 4 {
+		t.Fatalf("index normalization mutated embedder-owned vector: %v", embedder.vector)
+	}
+}
+
+type scaledTestEmbedder struct{}
+
+func (scaledTestEmbedder) ModelVersion() string { return "test-scaled-v1" }
+func (scaledTestEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if text == "query" {
+		return []float64{1, 0}, nil
+	}
+	return []float64{3, 4}, nil
+}
+
+type sharedVectorEmbedder struct{ vector []float64 }
+
+func (sharedVectorEmbedder) ModelVersion() string { return "test-shared-vector-v1" }
+func (e *sharedVectorEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return e.vector, nil
+}
+
 func TestVectorIndexBatchesStatementsAndExcludesSensitiveFacts(t *testing.T) {
 	base, err := knowledge.New()
 	if err != nil {

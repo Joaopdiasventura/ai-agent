@@ -5,11 +5,19 @@ func CharacterNGrams(
 	minSize int,
 	maxSize int,
 ) []string {
+	return characterNGramsNormalized(Normalize(value), minSize, maxSize)
+}
+
+func characterNGramsNormalized(
+	value string,
+	minSize int,
+	maxSize int,
+) []string {
 	if minSize <= 0 || maxSize < minSize {
 		return nil
 	}
 
-	tokens := Tokenize(value)
+	tokens := TokenizeNormalized(value)
 
 	if len(tokens) == 0 {
 		return nil

@@ -27,6 +27,13 @@ func Handler() (http.Handler, error) {
 func NewHandler(
 	answer func(question string) (agent.Result, error),
 ) http.Handler {
+	return newHandlerWithLimiter(answer, newRequestLimiter(time.Now))
+}
+
+func newHandlerWithLimiter(
+	answer func(question string) (agent.Result, error),
+	limiter *requestLimiter,
+) http.Handler {
 	mux := http.NewServeMux()
 
 	askHandler := handlers.Answer(answer)
@@ -44,7 +51,7 @@ func NewHandler(
 	})
 
 	timeout := http.TimeoutHandler(mux, 10*time.Second, `{"response":"Service temporarily unavailable.","has_response":false,"error":"request_timeout"}`)
-	return CORS(rateLimit(jsonContentType(timeout)))
+	return CORS(rateLimitWithLimiter(jsonContentType(timeout), limiter))
 }
 
 type jsonWriter struct{ http.ResponseWriter }
@@ -70,8 +77,7 @@ type requestLimiter struct {
 	now    func() time.Time
 }
 
-func rateLimit(next http.Handler) http.Handler {
-	limiter := newRequestLimiter(time.Now)
+func rateLimitWithLimiter(next http.Handler, limiter *requestLimiter) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !limiter.allow() {
 			WriteJSON(w, http.StatusTooManyRequests, handlers.AskResponse{Response: "Too many requests.", Error: "rate_limited"})

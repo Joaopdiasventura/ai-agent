@@ -48,3 +48,5 @@ go vet ./...
 ```
 
 See [English documentation](./docs/en/README.md) and [Documentação em Português](./docs/pt/README.md) for architecture, evaluation definitions, configuration, and limitations.
+
+Reproducible component benchmarks, profiling commands, and synthetic scale measurements are documented in [Performance and Profiling](./docs/en/performance.md) and [Desempenho e Profiling](./docs/pt/performance.md).

@@ -16,6 +16,9 @@ type entityAlias struct {
 	Language   domain.Language
 	Normalized string
 	Weight     float64
+	RuneLength int
+	SingleWord bool
+	Fuzzy      language.PreparedFuzzy
 }
 
 type EntityExtractor struct {
@@ -151,9 +154,11 @@ func (e *EntityExtractor) Extract(
 	}
 
 	for _, term := range terms {
-		if runeLength(term) < 3 {
+		termLength := runeLength(term)
+		if termLength < 3 {
 			continue
 		}
+		preparedTerm := language.PrepareFuzzy(term)
 
 		type candidate struct {
 			match      domain.EntityMatch
@@ -173,11 +178,11 @@ func (e *EntityExtractor) Extract(
 				continue
 			}
 
-			if !isSingleToken(alias.Normalized) {
+			if !alias.SingleWord {
 				continue
 			}
 
-			if runeLength(alias.Normalized) < 3 {
+			if alias.RuneLength < 3 {
 				continue
 			}
 
@@ -185,11 +190,7 @@ func (e *EntityExtractor) Extract(
 				continue
 			}
 
-			similarity :=
-				language.FuzzySimilarity(
-					term,
-					alias.Normalized,
-				)
+			similarity := preparedTerm.Similarity(alias.Fuzzy)
 
 			threshold :=
 				entityFuzzyThreshold(
@@ -311,6 +312,9 @@ func appendEntityAlias(
 			Language:   aliasLanguage,
 			Normalized: normalized,
 			Weight:     weight,
+			RuneLength: runeLength(normalized),
+			SingleWord: isSingleToken(normalized),
+			Fuzzy:      language.PrepareFuzzy(normalized),
 		},
 	)
 }

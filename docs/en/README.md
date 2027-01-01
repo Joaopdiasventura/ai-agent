@@ -17,6 +17,7 @@
 - [Confidence](./confidence.md)
 - [Agent, CLI, and HTTP](./interfaces.md)
 - [Evaluation and Testing](./evaluation-testing.md)
+- [Performance and Profiling](./performance.md)
 - [Mathematics](./mathematics.md)
 - [Mathematics and Invariants](./mathematics-invariants.md)
 

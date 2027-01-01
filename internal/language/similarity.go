@@ -1,9 +1,44 @@
 package language
 
-func EditSimilarity(left, right string) float64 {
-	leftRunes := []rune(Normalize(left))
-	rightRunes := []rune(Normalize(right))
+// PreparedFuzzy holds the normalized runes and character n-grams for a text
+// that will be compared against multiple values.
+type PreparedFuzzy struct {
+	runes   []rune
+	grams   []string
+	gramSet map[string]struct{}
+}
 
+// PrepareFuzzy normalizes value and prepares the data used by fuzzy matching.
+func PrepareFuzzy(value string) PreparedFuzzy {
+	normalized := Normalize(value)
+	grams := characterNGramsNormalized(normalized, 3, 4)
+	gramSet := make(map[string]struct{}, len(grams))
+	for _, gram := range grams {
+		gramSet[gram] = struct{}{}
+	}
+	return PreparedFuzzy{
+		runes:   []rune(normalized),
+		grams:   grams,
+		gramSet: gramSet,
+	}
+}
+
+// Similarity returns the same edit and character n-gram score as
+// FuzzySimilarity, reusing the prepared values on both sides.
+func (left PreparedFuzzy) Similarity(right PreparedFuzzy) float64 {
+	ngram := preparedNGramSimilarity(left, right)
+	edit := editSimilarity(left.runes, right.runes)
+	if edit > ngram {
+		return edit
+	}
+	return ngram
+}
+
+func EditSimilarity(left, right string) float64 {
+	return editSimilarity([]rune(Normalize(left)), []rune(Normalize(right)))
+}
+
+func editSimilarity(leftRunes, rightRunes []rune) float64 {
 	if len(leftRunes) == 0 && len(rightRunes) == 0 {
 		return 1
 	}
@@ -28,23 +63,26 @@ func EditSimilarity(left, right string) float64 {
 }
 
 func FuzzySimilarity(left string, right string) float64 {
-	ngram := CharacterNGramSimilarity(
-		left,
-		right,
-		3,
-		4,
-	)
+	return PrepareFuzzy(left).Similarity(PrepareFuzzy(right))
+}
 
-	edit := EditSimilarity(
-		left,
-		right,
-	)
-
-	if edit > ngram {
-		return edit
+func preparedNGramSimilarity(left, right PreparedFuzzy) float64 {
+	if len(left.grams) == 0 || len(right.grams) == 0 {
+		return 0
 	}
 
-	return ngram
+	intersection := 0
+	for _, gram := range left.grams {
+		if _, exists := right.gramSet[gram]; exists {
+			intersection++
+		}
+	}
+
+	union := len(left.grams) + len(right.grams) - intersection
+	if union == 0 {
+		return 0
+	}
+	return float64(intersection) / float64(union)
 }
 
 func levenshteinDistance(
@@ -59,15 +97,16 @@ func levenshteinDistance(
 		return len(left)
 	}
 
-	previous := make(
-		[]int,
-		len(right)+1,
-	)
-
-	current := make(
-		[]int,
-		len(right)+1,
-	)
+	width := len(right) + 1
+	var inlineRows [128]int
+	var rows []int
+	if width <= len(inlineRows)/2 {
+		rows = inlineRows[:width*2]
+	} else {
+		rows = make([]int, width*2)
+	}
+	previous := rows[:width]
+	current := rows[width:]
 
 	for index := range previous {
 		previous[index] = index
