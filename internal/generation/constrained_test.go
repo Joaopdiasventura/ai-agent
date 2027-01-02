@@ -72,6 +72,39 @@ func TestEvidenceOutputValidation(t *testing.T) {
 	}
 }
 
+func TestValidateAnswerClaimsChecksSelectedEvidencePerClaim(t *testing.T) {
+	answer := Answer{
+		Text:    "João worked at Alpha in 2020. João works at Beta now.",
+		FactIDs: []domain.FactID{"job-alpha-2020", "job-beta-current"},
+		Claims: []Claim{
+			{Text: "João worked at Alpha in 2020.", FactIDs: []domain.FactID{"job-alpha-2020"}},
+			{Text: "João works at Beta now.", FactIDs: []domain.FactID{"job-beta-current"}},
+		},
+	}
+	selected := []domain.FactID{"job-alpha-2020", "job-beta-current", "irrelevant-selected-fact"}
+	if err := ValidateAnswerClaims(answer, selected); err != nil {
+		t.Fatalf("separately cited temporally distinct claims should validate: %v", err)
+	}
+
+	tests := []struct {
+		name   string
+		answer Answer
+	}{
+		{"unselected fact", Answer{Text: "João worked at Alpha in 2020.", FactIDs: []domain.FactID{"unknown-fact"}, Claims: []Claim{{Text: "João worked at Alpha in 2020.", FactIDs: []domain.FactID{"unknown-fact"}}}}},
+		{"missing claim mapping", Answer{Text: "João worked at Alpha in 2020.", FactIDs: []domain.FactID{"job-alpha-2020"}}},
+		{"non-empty answer without claims or citations", Answer{Text: "João worked at Alpha in 2020."}},
+		{"claim missing evidence", Answer{Text: "João worked at Alpha in 2020.", Claims: []Claim{{Text: "João worked at Alpha in 2020."}}}},
+		{"answer differs from claims", Answer{Text: "João worked at Alpha in 2020. This proves seniority.", FactIDs: []domain.FactID{"job-alpha-2020"}, Claims: []Claim{{Text: "João worked at Alpha in 2020.", FactIDs: []domain.FactID{"job-alpha-2020"}}}}},
+	}
+	for _, current := range tests {
+		t.Run(current.name, func(t *testing.T) {
+			if err := ValidateAnswerClaims(current.answer, selected); err == nil {
+				t.Fatal("expected malformed or out-of-scope claim to fail validation")
+			}
+		})
+	}
+}
+
 func TestConstrainedGeneratorUsesSelectedEvidenceAndValidatesProvider(t *testing.T) {
 	environment := createEnvironment(t)
 	plan := buildPlan(t, environment, "Ele sabe Go?")

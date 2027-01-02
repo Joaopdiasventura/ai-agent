@@ -34,7 +34,8 @@ type report struct {
 
 type corpusReport struct {
 	Facts              int                 `json:"facts"`
-	RelevantFacts      int                 `json:"query_relevant_facts"`
+	RelevantFacts      int                 `json:"easy_query_relevant_facts"`
+	HardRelevantFacts  int                 `json:"hard_query_relevant_facts"`
 	IrrelevantFacts    int                 `json:"query_irrelevant_facts"`
 	ModelVersion       string              `json:"model_version"`
 	IndexVersion       string              `json:"index_version"`
@@ -51,6 +52,8 @@ type buildMeasurement struct {
 }
 
 type searchMeasurement struct {
+	QueryCase        string  `json:"query_case"`
+	RelevantFacts    int     `json:"query_relevant_facts"`
 	Concurrency      int     `json:"concurrency"`
 	WarmupRequests   int     `json:"warmup_requests"`
 	TimedRequests    int     `json:"timed_requests"`
@@ -133,19 +136,22 @@ func measureCorpus(facts, warmup, requests int, concurrency []int) (corpusReport
 		return corpusReport{}, fmt.Errorf("build synthetic %d-fact vector index: %w", facts, err)
 	}
 
-	queryVector := perfdata.SyntheticQuery()
-	measurements := make([]searchMeasurement, 0, len(concurrency))
-	for _, workers := range concurrency {
-		measurement, err := measureSearch(vector, queryVector, warmup, requests, workers)
-		if err != nil {
-			return corpusReport{}, fmt.Errorf("search synthetic %d-fact vector index: %w", facts, err)
+	queryCases := perfdata.SyntheticQueries(facts)
+	measurements := make([]searchMeasurement, 0, len(concurrency)*len(queryCases))
+	for _, queryCase := range queryCases {
+		for _, workers := range concurrency {
+			measurement, err := measureSearch(vector, queryCase, warmup, requests, workers)
+			if err != nil {
+				return corpusReport{}, fmt.Errorf("search synthetic %d-fact vector index (%s query): %w", facts, queryCase.Name, err)
+			}
+			measurements = append(measurements, measurement)
 		}
-		measurements = append(measurements, measurement)
 	}
 
 	return corpusReport{
 		Facts:              facts,
 		RelevantFacts:      (facts + 9) / 10,
+		HardRelevantFacts:  (facts + 8) / 10,
 		IrrelevantFacts:    facts - (facts+9)/10,
 		ModelVersion:       vector.ModelVersion(),
 		IndexVersion:       vector.IndexVersion(),
@@ -165,7 +171,7 @@ type searchResult struct {
 	errorCode string
 }
 
-func measureSearch(vector *retrieval.VectorRetriever, query domain.Query, warmup, requests, concurrency int) (searchMeasurement, error) {
+func measureSearch(vector *retrieval.VectorRetriever, queryCase perfdata.QueryCase, warmup, requests, concurrency int) (searchMeasurement, error) {
 	durations := make([]int64, requests)
 	jobs := make(chan searchJob)
 	results := make(chan searchResult, concurrency)
@@ -176,7 +182,7 @@ func measureSearch(vector *retrieval.VectorRetriever, query domain.Query, warmup
 			defer group.Done()
 			for job := range jobs {
 				started := time.Now()
-				result := vector.Search(query, 20)
+				result := vector.Search(queryCase.Query, 20)
 				results <- searchResult{sample: job.sample, duration: time.Since(started).Nanoseconds(), errorCode: result.ErrorCode}
 			}
 		}()
@@ -222,6 +228,8 @@ func measureSearch(vector *retrieval.VectorRetriever, query domain.Query, warmup
 
 	sort.Slice(durations, func(i, j int) bool { return durations[i] < durations[j] })
 	return searchMeasurement{
+		QueryCase:        queryCase.Name,
+		RelevantFacts:    queryCase.RelevantFacts,
 		Concurrency:      concurrency,
 		WarmupRequests:   warmup,
 		TimedRequests:    requests,

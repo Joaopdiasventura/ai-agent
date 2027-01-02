@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"runtime"
 	"sort"
 	"strings"
@@ -109,22 +110,32 @@ func uniqueFactIDs(ids []domain.FactID) []domain.FactID {
 }
 
 type BenchmarkMetrics struct {
-	Cases                   int     `json:"cases"`
-	AnswerableCases         int     `json:"answerable_cases"`
-	AnsweredCases           int     `json:"answered_cases"`
-	AbstentionCases         int     `json:"abstention_cases"`
-	RecallAt5               float64 `json:"recall_at_5"`
-	MRR                     float64 `json:"mrr"`
-	AnswerCorrectness       float64 `json:"answerability_proxy"`
-	GroundedAnswers         float64 `json:"grounded_answers"`
-	AbstentionAccuracy      float64 `json:"abstention_accuracy"`
-	LanguageAccuracy        float64 `json:"language_accuracy"`
-	FalseAnswers            int     `json:"false_answers"`
-	UnnecessaryAbstentions  int     `json:"unnecessary_abstentions"`
-	RetrievalFallbackCases  int     `json:"retrieval_fallback_cases"`
-	GenerationFallbackCases int     `json:"generation_fallback_cases"`
-	LatencyMsPerCase        float64 `json:"latency_ms_per_case"`
-	AllocatedBytesCase      uint64  `json:"allocated_bytes_per_case"`
+	Cases                    int     `json:"cases"`
+	AnswerableCases          int     `json:"answerable_cases"`
+	AnsweredCases            int     `json:"answered_cases"`
+	AbstentionCases          int     `json:"abstention_cases"`
+	RecallAt5                float64 `json:"recall_at_5"`
+	MRR                      float64 `json:"mrr"`
+	NDCGAt5                  float64 `json:"ndcg_at_5"`
+	AnswerCorrectness        float64 `json:"answerability_proxy"`
+	GoldFactCitationCoverage float64 `json:"gold_fact_citation_coverage"`
+	GroundedAnswers          float64 `json:"grounded_answers"`
+	Claims                   int     `json:"claims"`
+	CitedClaims              int     `json:"cited_claims"`
+	ClaimCitationCoverage    float64 `json:"claim_citation_coverage"`
+	CitationReferences       int     `json:"citation_references"`
+	ValidCitationReferences  int     `json:"valid_citation_references"`
+	CitationValidity         float64 `json:"citation_validity"`
+	UnsupportedAnswers       int     `json:"unsupported_answers"`
+	RejectedProviderOutputs  int     `json:"rejected_provider_outputs"`
+	AbstentionAccuracy       float64 `json:"abstention_accuracy"`
+	LanguageAccuracy         float64 `json:"language_accuracy"`
+	FalseAnswers             int     `json:"false_answers"`
+	UnnecessaryAbstentions   int     `json:"unnecessary_abstentions"`
+	RetrievalFallbackCases   int     `json:"retrieval_fallback_cases"`
+	GenerationFallbackCases  int     `json:"generation_fallback_cases"`
+	LatencyMsPerCase         float64 `json:"latency_ms_per_case"`
+	AllocatedBytesCase       uint64  `json:"allocated_bytes_per_case"`
 }
 
 type BenchmarkGroup struct {
@@ -133,25 +144,34 @@ type BenchmarkGroup struct {
 }
 
 type BenchmarkCaseResult struct {
-	ID                 string          `json:"id"`
-	Category           Category        `json:"category"`
-	Language           domain.Language `json:"language"`
-	ActualLanguage     domain.Language `json:"actual_language"`
-	Mode               retrieval.Mode  `json:"mode"`
-	ExpectedFacts      []domain.FactID `json:"expected_fact_ids,omitempty"`
-	RetrievedFacts     []domain.FactID `json:"retrieved_fact_ids,omitempty"`
-	CitedFacts         []domain.FactID `json:"cited_fact_ids,omitempty"`
-	ExpectedAnswer     bool            `json:"expected_answer"`
-	ActualAnswer       bool            `json:"actual_answer"`
-	LanguageOK         bool            `json:"language_ok"`
-	Correct            bool            `json:"correct"`
-	Grounded           bool            `json:"grounded"`
-	ProviderUsed       string          `json:"provider_used,omitempty"`
-	ProviderFallback   string          `json:"provider_fallback,omitempty"`
-	RetrievalFallbacks []string        `json:"retrieval_fallbacks,omitempty"`
-	RecallAt5          float64         `json:"recall_at_5"`
-	ReciprocalRank     float64         `json:"reciprocal_rank"`
-	FailureTypes       []string        `json:"failure_types,omitempty"`
+	ID                   string          `json:"id"`
+	Category             Category        `json:"category"`
+	Language             domain.Language `json:"language"`
+	ActualLanguage       domain.Language `json:"actual_language"`
+	Mode                 retrieval.Mode  `json:"mode"`
+	ExpectedFacts        []domain.FactID `json:"expected_fact_ids,omitempty"`
+	RetrievedFacts       []domain.FactID `json:"retrieved_fact_ids,omitempty"`
+	CitedFacts           []domain.FactID `json:"cited_fact_ids,omitempty"`
+	ExpectedAnswer       bool            `json:"expected_answer"`
+	ActualAnswer         bool            `json:"actual_answer"`
+	LanguageOK           bool            `json:"language_ok"`
+	Correct              bool            `json:"correct"`
+	Grounded             bool            `json:"grounded"`
+	ProviderUsed         string          `json:"provider_used,omitempty"`
+	ProviderFallback     string          `json:"provider_fallback,omitempty"`
+	RetrievalFallbacks   []string        `json:"retrieval_fallbacks,omitempty"`
+	RecallAt5            float64         `json:"recall_at_5"`
+	ReciprocalRank       float64         `json:"reciprocal_rank"`
+	NDCGAt5              float64         `json:"ndcg_at_5"`
+	GoldCitationCoverage float64         `json:"gold_fact_citation_coverage"`
+	ClaimCount           int             `json:"claim_count"`
+	CitedClaimCount      int             `json:"cited_claim_count"`
+	ClaimCoverage        float64         `json:"claim_citation_coverage"`
+	CitationCount        int             `json:"citation_count"`
+	ValidCitationCount   int             `json:"valid_citation_count"`
+	UnsupportedClaims    int             `json:"unsupported_claim_count"`
+	RejectedOutput       bool            `json:"rejected_provider_output"`
+	FailureTypes         []string        `json:"failure_types,omitempty"`
 }
 
 type BenchmarkReport struct {
@@ -162,6 +182,7 @@ type BenchmarkReport struct {
 	EmbeddingFallback string                `json:"embedding_fallback,omitempty"`
 	CostNotes         string                `json:"cost_notes"`
 	ResourceNotes     string                `json:"resource_notes"`
+	MetricNotes       []string              `json:"metric_notes"`
 	Retrieval         []ModeBenchmark       `json:"retrieval_modes"`
 	Generation        GenerationBenchmark   `json:"generation_comparison"`
 	ByCategory        []BenchmarkGroup      `json:"by_category"`
@@ -211,7 +232,13 @@ func RunBenchmark(split string, cases []BenchmarkCase, deterministic BenchmarkDe
 		ExternalEmbedding: false,
 		CostNotes:         "local feature-hash embeddings have no external API cost; configured generation provider billing is not estimated",
 		ResourceNotes:     "allocated bytes per case and wall time are process-local measurements; they are not peak resident memory",
-		Failures:          []BenchmarkCaseResult{},
+		MetricNotes: []string{
+			"answerability_proxy compares the returned answered/abstained decision with existing corpus labels; it is not a human semantic answer-quality judgment",
+			"claim citation coverage and citation validity verify claim structure and citation membership in selected returned evidence; they do not establish semantic entailment",
+			"unsupported_answers counts missing claims or claim citations that fail the selected-evidence provenance check; it is not a hallucination detector",
+			"rejected_provider_outputs counts provider responses rejected by structural, language, or lexical evidence checks before deterministic fallback",
+		},
+		Failures: []BenchmarkCaseResult{},
 	}
 	if metadata, ok := deterministic.(benchmarkMetadata); ok {
 		report.EmbeddingModel, report.IndexVersion = metadata.VectorMetadata()
@@ -281,10 +308,12 @@ func runCases(cases []BenchmarkCase, service BenchmarkDebugger, mode retrieval.M
 	results := make([]BenchmarkCaseResult, 0, len(cases))
 	var total time.Duration
 	var alloc uint64
-	var relevant, recall float64
+	var relevant, recall, ndcg float64
 	var reciprocal float64
 	var answerCorrect, grounded, answeredTotal, abstentionCorrect, abstentionTotal, languageCorrect, languageTotal int
+	var goldCitationCoverage float64
 	var falseAnswers, unnecessaryAbstentions, retrievalFallbackCases, generationFallbackCases int
+	var totalClaims, citedClaims, citationCount, validCitationCount, unsupportedAnswers, rejectedProviderOutputs int
 	for _, current := range cases {
 		var before, after runtime.MemStats
 		runtime.ReadMemStats(&before)
@@ -322,6 +351,7 @@ func runCases(cases []BenchmarkCase, service BenchmarkDebugger, mode retrieval.M
 			}
 		}
 		caseRecall, caseRR := 0.0, 0.0
+		caseNDCG := 0.0
 		if current.Answerable {
 			relevant++
 			recovered := 0
@@ -341,11 +371,58 @@ func runCases(cases []BenchmarkCase, service BenchmarkDebugger, mode retrieval.M
 			if rank > 0 {
 				caseRR = 1 / float64(rank)
 			}
+			actualDCG := 0.0
+			for i, factID := range ordered[:min(5, len(ordered))] {
+				if containsFact(current.RelevantIDs, factID) {
+					actualDCG += 1 / math.Log2(float64(i+2))
+				}
+			}
+			idealCount := min(5, len(current.RelevantIDs))
+			idealDCG := 0.0
+			for i := 0; i < idealCount; i++ {
+				idealDCG += 1 / math.Log2(float64(i+2))
+			}
+			if idealDCG > 0 {
+				caseNDCG = actualDCG / idealDCG
+			}
 			recall += caseRecall
 			reciprocal += caseRR
+			ndcg += caseNDCG
 		}
 		cited := debug.Result.EvidenceIDs()
 		actual := debug.Result.HasResponse
+		selected := debug.Plan.FactIDs()
+		claimCount, citedClaimCount, citationRefs, validCitationRefs, unsupportedClaimCount := 0, 0, 0, 0, 0
+		for _, claim := range debug.Result.Claims {
+			claimCount++
+			claimHasValidCitation := false
+			if strings.TrimSpace(claim.Text) == "" || len(claim.FactIDs) == 0 {
+				unsupportedClaimCount++
+			}
+			for _, id := range claim.FactIDs {
+				citationRefs++
+				fact, known := base.Fact(id)
+				if known && containsFact(selected, id) && containsFact(cited, id) && (!fact.Sensitive || debug.Query.Intent == domain.IntentContact) {
+					validCitationRefs++
+					claimHasValidCitation = true
+				} else {
+					unsupportedClaimCount++
+				}
+			}
+			if claimHasValidCitation {
+				citedClaimCount++
+			}
+		}
+		if debug.Generation.FallbackCode == "invalid_provider_output" {
+			rejectedProviderOutputs++
+		}
+		totalClaims += claimCount
+		citedClaims += citedClaimCount
+		citationCount += citationRefs
+		validCitationCount += validCitationRefs
+		if actual && (claimCount == 0 || unsupportedClaimCount > 0) {
+			unsupportedAnswers++
+		}
 		if current.Answerable && !actual {
 			unnecessaryAbstentions++
 		}
@@ -358,10 +435,18 @@ func runCases(cases []BenchmarkCase, service BenchmarkDebugger, mode retrieval.M
 		if debug.Generation.FallbackCode != "" {
 			generationFallbackCases++
 		}
-		groundedAnswer := !actual || validReturnedEvidence(debug.Result.Evidence, cited)
+		groundedAnswer := !actual || (claimCount > 0 && citedClaimCount == claimCount && validCitationRefs == citationRefs && validReturnedEvidence(debug.Result.Evidence, cited))
 		correct := current.Answerable == actual
-		if actual && current.Answerable {
-			correct = correct && allFacts(current.RelevantIDs, cited)
+		caseGoldCitationCoverage := 0.0
+		if current.Answerable && len(current.RelevantIDs) > 0 {
+			recoveredGold := 0
+			for _, id := range current.RelevantIDs {
+				if containsFact(cited, id) {
+					recoveredGold++
+				}
+			}
+			caseGoldCitationCoverage = float64(recoveredGold) / float64(len(current.RelevantIDs))
+			goldCitationCoverage += caseGoldCitationCoverage
 		}
 		if correct {
 			answerCorrect++
@@ -401,16 +486,37 @@ func runCases(cases []BenchmarkCase, service BenchmarkDebugger, mode retrieval.M
 		if actual && !groundedAnswer {
 			failures = append(failures, "invalid_or_missing_evidence")
 		}
+		if actual && unsupportedClaimCount > 0 {
+			failures = append(failures, "unsupported_claim_citation")
+		}
 		if !languageOK {
 			failures = append(failures, "language_mismatch")
 		}
-		results = append(results, BenchmarkCaseResult{ID: current.ID, Category: current.Category, Language: current.Language, ActualLanguage: debug.Result.Language, Mode: mode, ExpectedFacts: current.RelevantIDs, RetrievedFacts: ordered, CitedFacts: cited, ExpectedAnswer: current.Answerable, ActualAnswer: actual, LanguageOK: languageOK, Correct: correct, Grounded: groundedAnswer, ProviderUsed: debug.Generation.Provider, ProviderFallback: debug.Generation.FallbackCode, RetrievalFallbacks: debug.Retrieval.Fallbacks, RecallAt5: caseRecall, ReciprocalRank: caseRR, FailureTypes: failures})
+		coverage := 0.0
+		if claimCount > 0 {
+			coverage = float64(citedClaimCount) / float64(claimCount)
+		}
+		results = append(results, BenchmarkCaseResult{ID: current.ID, Category: current.Category, Language: current.Language, ActualLanguage: debug.Result.Language, Mode: mode, ExpectedFacts: current.RelevantIDs, RetrievedFacts: ordered, CitedFacts: cited, ExpectedAnswer: current.Answerable, ActualAnswer: actual, LanguageOK: languageOK, Correct: correct, Grounded: groundedAnswer, ProviderUsed: debug.Generation.Provider, ProviderFallback: debug.Generation.FallbackCode, RetrievalFallbacks: debug.Retrieval.Fallbacks, RecallAt5: caseRecall, ReciprocalRank: caseRR, NDCGAt5: caseNDCG, GoldCitationCoverage: caseGoldCitationCoverage, ClaimCount: claimCount, CitedClaimCount: citedClaimCount, ClaimCoverage: coverage, CitationCount: citationRefs, ValidCitationCount: validCitationRefs, UnsupportedClaims: unsupportedClaimCount, RejectedOutput: debug.Generation.FallbackCode == "invalid_provider_output", FailureTypes: failures})
 	}
 	n := len(cases)
 	metrics := BenchmarkMetrics{Cases: n, AnswerableCases: int(relevant), AnsweredCases: answeredTotal, AbstentionCases: abstentionTotal, FalseAnswers: falseAnswers, UnnecessaryAbstentions: unnecessaryAbstentions, RetrievalFallbackCases: retrievalFallbackCases, GenerationFallbackCases: generationFallbackCases, LatencyMsPerCase: float64(total.Microseconds()) / 1000 / float64(max(n, 1)), AllocatedBytesCase: alloc / uint64(max(n, 1))}
 	if relevant > 0 {
 		metrics.RecallAt5 = recall / relevant
 		metrics.MRR = reciprocal / relevant
+		metrics.NDCGAt5 = ndcg / relevant
+		metrics.GoldFactCitationCoverage = goldCitationCoverage / relevant
+	}
+	metrics.Claims = totalClaims
+	metrics.CitedClaims = citedClaims
+	metrics.CitationReferences = citationCount
+	metrics.ValidCitationReferences = validCitationCount
+	metrics.UnsupportedAnswers = unsupportedAnswers
+	metrics.RejectedProviderOutputs = rejectedProviderOutputs
+	if totalClaims > 0 {
+		metrics.ClaimCitationCoverage = float64(citedClaims) / float64(totalClaims)
+	}
+	if citationCount > 0 {
+		metrics.CitationValidity = float64(validCitationCount) / float64(citationCount)
 	}
 	if n > 0 {
 		metrics.AnswerCorrectness = float64(answerCorrect) / float64(n)
@@ -497,6 +603,12 @@ func groupMetrics(results []BenchmarkCaseResult, byCategory bool) []BenchmarkGro
 			if item.ProviderFallback != "" {
 				metrics.GenerationFallbackCases++
 			}
+			metrics.Claims += item.ClaimCount
+			metrics.CitedClaims += item.CitedClaimCount
+			metrics.CitationReferences += item.CitationCount
+			metrics.ValidCitationReferences += item.ValidCitationCount
+			metrics.UnsupportedAnswers += boolInt(item.ActualAnswer && (item.ClaimCount == 0 || item.UnsupportedClaims > 0))
+			metrics.RejectedProviderOutputs += boolInt(item.RejectedOutput)
 			if item.LanguageOK {
 				metrics.LanguageAccuracy++
 			}
@@ -510,6 +622,8 @@ func groupMetrics(results []BenchmarkCaseResult, byCategory bool) []BenchmarkGro
 				relevant++
 				metrics.RecallAt5 += item.RecallAt5
 				metrics.MRR += item.ReciprocalRank
+				metrics.NDCGAt5 += item.NDCGAt5
+				metrics.GoldFactCitationCoverage += item.GoldCitationCoverage
 			}
 		}
 		metrics.AnswerableCases = relevant
@@ -528,10 +642,25 @@ func groupMetrics(results []BenchmarkCaseResult, byCategory bool) []BenchmarkGro
 		if relevant > 0 {
 			metrics.RecallAt5 /= float64(relevant)
 			metrics.MRR /= float64(relevant)
+			metrics.NDCGAt5 /= float64(relevant)
+			metrics.GoldFactCitationCoverage /= float64(relevant)
+		}
+		if metrics.Claims > 0 {
+			metrics.ClaimCitationCoverage = float64(metrics.CitedClaims) / float64(metrics.Claims)
+		}
+		if metrics.CitationReferences > 0 {
+			metrics.CitationValidity = float64(metrics.ValidCitationReferences) / float64(metrics.CitationReferences)
 		}
 		output = append(output, BenchmarkGroup{Key: key, Metrics: metrics})
 	}
 	return output
+}
+
+func boolInt(value bool) int {
+	if value {
+		return 1
+	}
+	return 0
 }
 
 func FormatBenchmarkSummary(report BenchmarkReport) string {
@@ -539,7 +668,7 @@ func FormatBenchmarkSummary(report BenchmarkReport) string {
 	fmt.Fprintf(&b, "split=%s embedding=%s index=%s external_embedding=%t embedding_fallback=%s\n", report.Split, report.EmbeddingModel, report.IndexVersion, report.ExternalEmbedding, report.EmbeddingFallback)
 	for _, item := range report.Retrieval {
 		m := item.Metrics
-		fmt.Fprintf(&b, "retrieval.%s recall@5=%.3f mrr=%.3f answerability_proxy=%.3f false_answers=%d unnecessary_abstentions=%d grounding=%.3f abstention_accuracy=%.3f language=%.3f retrieval_fallback_cases=%d generation_fallback_cases=%d latency_ms=%.2f alloc_bytes=%.0f\n", item.Mode, m.RecallAt5, m.MRR, m.AnswerCorrectness, m.FalseAnswers, m.UnnecessaryAbstentions, m.GroundedAnswers, m.AbstentionAccuracy, m.LanguageAccuracy, m.RetrievalFallbackCases, m.GenerationFallbackCases, m.LatencyMsPerCase, float64(m.AllocatedBytesCase))
+		fmt.Fprintf(&b, "retrieval.%s recall@5=%.3f mrr=%.3f ndcg@5=%.3f answerability_proxy=%.3f gold_fact_citation_coverage=%.3f false_answers=%d unnecessary_abstentions=%d grounding=%.3f claims=%d claim_citation_coverage=%.3f citation_validity=%.3f unsupported_answers=%d rejected_provider_outputs=%d abstention_accuracy=%.3f language=%.3f retrieval_fallback_cases=%d generation_fallback_cases=%d latency_ms=%.2f alloc_bytes=%.0f\n", item.Mode, m.RecallAt5, m.MRR, m.NDCGAt5, m.AnswerCorrectness, m.GoldFactCitationCoverage, m.FalseAnswers, m.UnnecessaryAbstentions, m.GroundedAnswers, m.Claims, m.ClaimCitationCoverage, m.CitationValidity, m.UnsupportedAnswers, m.RejectedProviderOutputs, m.AbstentionAccuracy, m.LanguageAccuracy, m.RetrievalFallbackCases, m.GenerationFallbackCases, m.LatencyMsPerCase, float64(m.AllocatedBytesCase))
 	}
 	fmt.Fprintf(&b, "generation.deterministic answerability_proxy=%.3f grounding=%.3f provider_configured=%t provider_used_cases=%d provider_fallback_cases=%d\n", report.Generation.Deterministic.AnswerCorrectness, report.Generation.Deterministic.GroundedAnswers, report.Generation.ProviderConfigured, report.Generation.ProviderUsed, report.Generation.ProviderFallbacks)
 	if report.Generation.ConfiguredProvider != nil {
@@ -549,11 +678,11 @@ func FormatBenchmarkSummary(report BenchmarkReport) string {
 	fmt.Fprintf(&b, "failed_cases=%d\n", len(report.Failures))
 	for _, group := range report.ByCategory {
 		m := group.Metrics
-		fmt.Fprintf(&b, "category.%s cases=%d answerable=%d answered=%d abstentions=%d false_answers=%d unnecessary_abstentions=%d recall@5=%.3f mrr=%.3f answerability_proxy=%.3f grounding=%.3f abstention_accuracy=%.3f language=%.3f\n", group.Key, m.Cases, m.AnswerableCases, m.AnsweredCases, m.AbstentionCases, m.FalseAnswers, m.UnnecessaryAbstentions, m.RecallAt5, m.MRR, m.AnswerCorrectness, m.GroundedAnswers, m.AbstentionAccuracy, m.LanguageAccuracy)
+		fmt.Fprintf(&b, "category.%s cases=%d answerable=%d answered=%d abstentions=%d false_answers=%d unnecessary_abstentions=%d recall@5=%.3f mrr=%.3f ndcg@5=%.3f answerability_proxy=%.3f gold_fact_citation_coverage=%.3f grounding=%.3f claim_citation_coverage=%.3f citation_validity=%.3f unsupported_answers=%d abstention_accuracy=%.3f language=%.3f\n", group.Key, m.Cases, m.AnswerableCases, m.AnsweredCases, m.AbstentionCases, m.FalseAnswers, m.UnnecessaryAbstentions, m.RecallAt5, m.MRR, m.NDCGAt5, m.AnswerCorrectness, m.GoldFactCitationCoverage, m.GroundedAnswers, m.ClaimCitationCoverage, m.CitationValidity, m.UnsupportedAnswers, m.AbstentionAccuracy, m.LanguageAccuracy)
 	}
 	for _, group := range report.ByLanguage {
 		m := group.Metrics
-		fmt.Fprintf(&b, "language.%s cases=%d answerable=%d answered=%d abstentions=%d false_answers=%d unnecessary_abstentions=%d recall@5=%.3f mrr=%.3f answerability_proxy=%.3f grounding=%.3f abstention_accuracy=%.3f language_accuracy=%.3f\n", group.Key, m.Cases, m.AnswerableCases, m.AnsweredCases, m.AbstentionCases, m.FalseAnswers, m.UnnecessaryAbstentions, m.RecallAt5, m.MRR, m.AnswerCorrectness, m.GroundedAnswers, m.AbstentionAccuracy, m.LanguageAccuracy)
+		fmt.Fprintf(&b, "language.%s cases=%d answerable=%d answered=%d abstentions=%d false_answers=%d unnecessary_abstentions=%d recall@5=%.3f mrr=%.3f ndcg@5=%.3f answerability_proxy=%.3f gold_fact_citation_coverage=%.3f grounding=%.3f claim_citation_coverage=%.3f citation_validity=%.3f unsupported_answers=%d abstention_accuracy=%.3f language_accuracy=%.3f\n", group.Key, m.Cases, m.AnswerableCases, m.AnsweredCases, m.AbstentionCases, m.FalseAnswers, m.UnnecessaryAbstentions, m.RecallAt5, m.MRR, m.NDCGAt5, m.AnswerCorrectness, m.GoldFactCitationCoverage, m.GroundedAnswers, m.ClaimCitationCoverage, m.CitationValidity, m.UnsupportedAnswers, m.AbstentionAccuracy, m.LanguageAccuracy)
 	}
 	return b.String()
 }

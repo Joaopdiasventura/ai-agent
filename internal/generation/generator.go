@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"ai-agent/internal/domain"
 	"ai-agent/internal/planning"
 )
 
@@ -129,5 +130,13 @@ func (g *Generator) Generate(
 		Text:     result.text,
 		Language: targetLanguage,
 		FactIDs:  result.factIDs,
+		Claims:   claimsForAnswer(result.text, result.factIDs),
 	}, nil
+}
+
+func claimsForAnswer(text string, factIDs []domain.FactID) []Claim {
+	if len(factIDs) == 0 {
+		return nil
+	}
+	return []Claim{{Text: text, FactIDs: append([]domain.FactID(nil), factIDs...)}}
 }

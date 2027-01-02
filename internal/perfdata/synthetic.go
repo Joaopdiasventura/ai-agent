@@ -18,8 +18,8 @@ type syntheticProfile struct {
 }
 
 // SyntheticKnowledge builds a deterministic, varied benchmark corpus. One in
-// ten facts matches SyntheticQuery's topic; the remaining facts cover varied
-// distractor topics. No evaluation or profile data is read or changed.
+// ten facts targets each of two disjoint query topics; remaining facts cover
+// varied distractor topics. No evaluation or profile data is read or changed.
 func SyntheticKnowledge(count int) (*knowledge.Knowledge, error) {
 	if count < 0 {
 		return nil, fmt.Errorf("synthetic fact count must not be negative: %d", count)
@@ -53,11 +53,24 @@ func SyntheticKnowledge(count int) (*knowledge.Knowledge, error) {
 	return knowledge.NewFromJSON(data)
 }
 
-// SyntheticQuery returns the fixed query used by the synthetic vector corpus.
+type QueryCase struct {
+	Name          string
+	Query         domain.Query
+	RelevantFacts int
+}
+
+// SyntheticQuery is the easy, phrase-overlap workload retained for callers
+// that need one stable query.
 func SyntheticQuery() domain.Query {
-	return domain.Query{
-		Original: "Which synthetic platform uses Kafka for message processing?",
-		Language: domain.LanguageEnglish,
+	return SyntheticQueries(1)[0].Query
+}
+
+// SyntheticQueries returns deterministic easy and harder paraphrase workloads.
+// The harder case has less phrase overlap with the matching statements.
+func SyntheticQueries(corpusSize int) []QueryCase {
+	return []QueryCase{
+		{Name: "easy", Query: domain.Query{Original: "Which synthetic platform uses Kafka for message processing?", Language: domain.LanguageEnglish}, RelevantFacts: (corpusSize + 9) / 10},
+		{Name: "hard", Query: domain.Query{Original: "What routes the asynchronous event stream for the example system?", Language: domain.LanguageEnglish}, RelevantFacts: (corpusSize + 8) / 10},
 	}
 }
 
@@ -66,6 +79,11 @@ func syntheticStatement(index int) (statementPT, statementEN, objectPT, objectEN
 		return fmt.Sprintf("Plataforma sintetica usa Kafka para processamento de mensagens segmento %d", index),
 			fmt.Sprintf("Synthetic platform uses Kafka for message processing segment %d", index),
 			fmt.Sprintf("plataforma sintetica %d", index), fmt.Sprintf("synthetic platform %d", index)
+	}
+	if index%10 == 1 {
+		return fmt.Sprintf("Sistema ficticio encaminha fluxo assincrono de eventos com broker particao %d", index),
+			fmt.Sprintf("Fictional system routes asynchronous event flow through a broker partition %d", index),
+			fmt.Sprintf("broker sintetico %d", index), fmt.Sprintf("synthetic broker %d", index)
 	}
 	topics := []struct{ pt, en string }{
 		{"arquivo restaura documentos antigos", "archive storage restores older documents"},

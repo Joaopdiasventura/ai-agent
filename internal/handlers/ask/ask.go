@@ -102,6 +102,7 @@ func Answer(answer func(question string) (agent.Result, error)) http.HandlerFunc
 			Response:    result.Response,
 			HasResponse: true,
 			Evidence:    result.Evidence,
+			Claims:      result.Claims,
 		})
 	}
 }

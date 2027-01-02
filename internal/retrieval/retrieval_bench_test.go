@@ -65,33 +65,31 @@ func BenchmarkSyntheticIndexConstruction(b *testing.B) {
 
 func BenchmarkSyntheticVectorSearch(b *testing.B) {
 	for _, facts := range []int{1_000, 10_000} {
-		b.Run(strconv.Itoa(facts)+"_facts", func(b *testing.B) {
-			base := syntheticKnowledge(b, facts)
-			currentOntology, err := ontology.New()
-			if err != nil {
-				b.Fatal(err)
-			}
-			currentIndex, err := index.New(base, currentOntology)
-			if err != nil {
-				b.Fatal(err)
-			}
-			retriever, err := NewHybridRetrieverWithEmbedder(base, currentIndex, embedding.HashEmbedder{Dimensions: 256})
-			if err != nil {
-				b.Fatal(err)
-			}
-			analyzer, err := query.NewAnalyzer(base, currentOntology)
-			if err != nil {
-				b.Fatal(err)
-			}
-			currentQuery := analyzer.Analyze(perfdata.SyntheticQuery().Original)
-			b.ReportAllocs()
-			b.ReportMetric(float64(facts), "facts")
-			b.ReportMetric(256, "dims")
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				_ = retriever.vector.Search(currentQuery, 20)
-			}
-		})
+		for _, queryCase := range perfdata.SyntheticQueries(facts) {
+			b.Run(strconv.Itoa(facts)+"_facts/"+queryCase.Name, func(b *testing.B) {
+				base := syntheticKnowledge(b, facts)
+				currentOntology, err := ontology.New()
+				if err != nil {
+					b.Fatal(err)
+				}
+				currentIndex, err := index.New(base, currentOntology)
+				if err != nil {
+					b.Fatal(err)
+				}
+				retriever, err := NewHybridRetrieverWithEmbedder(base, currentIndex, embedding.HashEmbedder{Dimensions: 256})
+				if err != nil {
+					b.Fatal(err)
+				}
+				b.ReportAllocs()
+				b.ReportMetric(float64(facts), "facts")
+				b.ReportMetric(256, "dims")
+				b.ReportMetric(float64(queryCase.RelevantFacts), "relevant_facts")
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					_ = retriever.vector.Search(queryCase.Query, 20)
+				}
+			})
+		}
 	}
 }
 

@@ -147,13 +147,16 @@ func TestBenchmarkReportsAllRetrievalModesAndCategories(t *testing.T) {
 	if len(report.ByCategory) == 0 || len(report.ByLanguage) == 0 {
 		t.Fatal("expected per-category and per-language metrics")
 	}
+	if len(report.MetricNotes) < 4 {
+		t.Fatal("expected explicit proxy-versus-semantic metric notes")
+	}
 	if report.ExternalEmbedding {
 		t.Fatal("local feature embedding should not be marked external")
 	}
 	for _, failure := range report.Failures {
 		for _, kind := range failure.FailureTypes {
 			switch kind {
-			case "retrieval_miss_at_5", "gold_fact_not_cited", "abstained_despite_gold_evidence", "answered_without_gold_evidence", "invalid_or_missing_evidence", "language_mismatch":
+			case "retrieval_miss_at_5", "gold_fact_not_cited", "abstained_despite_gold_evidence", "answered_without_gold_evidence", "invalid_or_missing_evidence", "unsupported_claim_citation", "language_mismatch":
 			default:
 				t.Fatalf("unexpected benchmark failure type %q", kind)
 			}
@@ -167,8 +170,57 @@ func TestBenchmarkReportsAllRetrievalModesAndCategories(t *testing.T) {
 		}
 	}
 	for _, mode := range report.Retrieval {
-		if mode.Metrics.RecallAt5 < 0 || mode.Metrics.RecallAt5 > 1 || mode.Metrics.MRR < 0 || mode.Metrics.MRR > 1 {
+		if mode.Metrics.RecallAt5 < 0 || mode.Metrics.RecallAt5 > 1 || mode.Metrics.MRR < 0 || mode.Metrics.MRR > 1 || mode.Metrics.NDCGAt5 < 0 || mode.Metrics.NDCGAt5 > 1 {
 			t.Fatalf("invalid retrieval metrics for %s: %#v", mode.Mode, mode.Metrics)
 		}
+		if mode.Metrics.CitationValidity != 1 || mode.Metrics.ClaimCitationCoverage != 1 || mode.Metrics.UnsupportedAnswers != 0 {
+			t.Fatalf("claim citation metrics misreported for %s: %#v", mode.Mode, mode.Metrics)
+		}
+	}
+}
+
+func TestGroupedRerankerKeepsDevelopmentQuestionsWithinSingleFolds(t *testing.T) {
+	cases, err := LoadBenchmarkCases("dev")
+	if err != nil {
+		t.Fatal(err)
+	}
+	service, err := agent.NewWithProvider(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, artifact, err := RunRerankerExperiment(cases, service, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.QuestionCount != len(cases) || report.FoldCount != 4 || len(report.Folds) != 4 {
+		t.Fatalf("unexpected grouped evaluation shape: %#v", report)
+	}
+	if report.Baseline.Cases != len(cases) || report.Learned.Cases != len(cases) || report.Baseline.Answerable != report.Learned.Answerable {
+		t.Fatalf("baseline and learned paths did not use the same cases: %#v", report)
+	}
+	seenValidation := make(map[string]struct{}, len(cases))
+	for _, fold := range report.Folds {
+		training := make(map[string]struct{}, len(fold.TrainingCaseIDs))
+		for _, id := range fold.TrainingCaseIDs {
+			training[id] = struct{}{}
+		}
+		for _, id := range fold.ValidationCaseIDs {
+			if _, leaked := training[id]; leaked {
+				t.Fatalf("question %s leaked from training into fold %d validation", id, fold.Fold)
+			}
+			if _, duplicate := seenValidation[id]; duplicate {
+				t.Fatalf("question %s was validated in multiple folds", id)
+			}
+			seenValidation[id] = struct{}{}
+		}
+		if fold.TrainingPairs == 0 {
+			t.Fatalf("fold %d has no within-question pairwise training data", fold.Fold)
+		}
+	}
+	if len(seenValidation) != len(cases) {
+		t.Fatalf("validation covered %d of %d dev questions", len(seenValidation), len(cases))
+	}
+	if err := artifact.Validate(); err != nil {
+		t.Fatalf("development artifact failed validation: %v", err)
 	}
 }

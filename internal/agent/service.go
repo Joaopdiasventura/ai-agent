@@ -186,6 +186,7 @@ func (s *Service) Answer(
 		Confidence:      currentExecution.confidence.Score,
 		ConfidenceLevel: currentExecution.confidence.Level,
 		Evidence:        s.evidenceFor(currentExecution.answer.FactIDs, currentExecution.answer.Language),
+		Claims:          currentExecution.answer.Claims,
 	}, nil
 }
 
@@ -279,6 +280,11 @@ func (s *Service) executeMode(question string, mode retrieval.Mode) (current exe
 
 	if err != nil {
 		return execution{}, err
+	}
+	if plan.Status == planning.PlanStatusReady {
+		if err := generation.ValidateAnswerClaims(answer, plan.FactIDs()); err != nil {
+			return execution{}, fmt.Errorf("validate answer claims: %w", err)
+		}
 	}
 	generationFallback = answer.FallbackCode
 	providerUsed = answer.Provider != ""

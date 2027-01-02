@@ -1,6 +1,6 @@
 # ai-agent
 
-A bilingual Go Q&A agent for answering questions about João Paulo Dias from the versioned profile knowledge base. The deterministic pipeline remains the default baseline and fallback. Answers include the fact IDs, source IDs, and selected statements used as evidence; unsupported or out-of-scope questions abstain.
+A bilingual Go Q&A agent for answering questions about João Paulo Dias from the versioned profile knowledge base. The deterministic pipeline remains the default baseline and fallback. Answers include structured claims with cited fact IDs plus selected evidence; citations are checked against evidence selected for each request. Unsupported or out-of-scope questions abstain.
 
 ## Try the demo
 
@@ -26,12 +26,14 @@ The process initializes one service and reuses its indexes for requests. The API
 Development examples and the held-out test examples are stored separately. Use development data when changing retrieval or thresholds. Run the test split for a final report, without tuning against it:
 
 ```bash
-go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v2-final.json
+go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v3-final.json
+# Optional development-only grouped reranker experiment; does not affect defaults
+go run ./cmd/reranker -folds=4 -artifact=/tmp/ai-agent-reranker-v1.json > /tmp/ai-agent-reranker-report.json
 # After development work is complete, run this held-out command once:
-go run ./cmd/evaluate -split test -out evaluation/reports/test-v2-final.json
+go run ./cmd/evaluate -split test -out evaluation/reports/test-v3-final.json
 ```
 
-The command prints a readable summary and writes a machine-readable report with lexical-only, vector-only, and hybrid retrieval metrics, false answers, unnecessary abstentions, grounding checks, language, per-category and per-language results, fallback codes, failures, latency, and allocation data. Answerability correctness is a corpus proxy based on expected answerability and cited gold fact IDs; it is not a human semantic judgment. The report records embedding and index versions.
+The evaluation prints a readable summary and writes a machine-readable report with lexical-only, vector-only, and hybrid retrieval metrics, claim citation coverage, false answers, unnecessary abstentions, language, per-category and per-language results, fallback codes, failures, latency, and allocation data. Answerability is a corpus-label proxy, not a human semantic judgment. The report records embedding and index versions.
 
 ## Optional generation provider and privacy
 

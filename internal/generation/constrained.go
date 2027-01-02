@@ -88,7 +88,7 @@ func (g *ConstrainedGenerator) Generate(question string, plan planning.Plan, mat
 					ids = appendFactID(ids, id)
 				}
 			}
-			return Answer{Text: strings.TrimSpace(output.Answer), Language: output.Language, FactIDs: ids, Provider: g.provider.Name() + "/" + g.provider.Version()}, nil
+			return Answer{Text: strings.TrimSpace(output.Answer), Language: output.Language, FactIDs: ids, Claims: append([]Claim(nil), output.Claims...), Provider: g.provider.Name() + "/" + g.provider.Version()}, nil
 		} else {
 			fallbackCode = "invalid_provider_output"
 		}
@@ -103,6 +103,56 @@ func (g *ConstrainedGenerator) Generate(question string, plan planning.Plan, mat
 	}
 	answer.FallbackCode = fallbackCode
 	return answer, nil
+}
+
+// ValidateAnswerClaims checks claim structure and that every citation belongs
+// to the evidence selected for this request. It checks provenance, not semantic
+// entailment; provider output also passes ValidateOutput's lexical support test.
+func ValidateAnswerClaims(answer Answer, selected []domain.FactID) error {
+	if len(answer.Claims) == 0 {
+		if len(answer.FactIDs) != 0 {
+			return errors.New("answer citations have no claim mapping")
+		}
+		if strings.TrimSpace(answer.Text) != "" {
+			return errors.New("non-empty answer has no factual claim mapping")
+		}
+		return nil
+	}
+	allowed := make(map[domain.FactID]struct{}, len(selected))
+	for _, id := range selected {
+		allowed[id] = struct{}{}
+	}
+	seen := make(map[domain.FactID]struct{}, len(answer.FactIDs))
+	var parts []string
+	for _, claim := range answer.Claims {
+		if strings.TrimSpace(claim.Text) == "" || len(claim.FactIDs) == 0 {
+			return errors.New("each answer claim needs text and evidence IDs")
+		}
+		parts = append(parts, strings.TrimSpace(claim.Text))
+		claimSeen := make(map[domain.FactID]struct{}, len(claim.FactIDs))
+		for _, id := range claim.FactIDs {
+			if _, ok := allowed[id]; !ok {
+				return errors.New("answer claim cites evidence outside the selected set")
+			}
+			if _, duplicate := claimSeen[id]; duplicate {
+				return errors.New("answer claim contains duplicate evidence IDs")
+			}
+			claimSeen[id] = struct{}{}
+			seen[id] = struct{}{}
+		}
+	}
+	if strings.TrimSpace(answer.Text) != strings.Join(parts, " ") {
+		return errors.New("answer text does not match its structured claims")
+	}
+	if len(seen) != len(answer.FactIDs) {
+		return errors.New("answer citation summary does not match its claims")
+	}
+	for _, id := range answer.FactIDs {
+		if _, ok := seen[id]; !ok {
+			return errors.New("answer citation summary does not match its claims")
+		}
+	}
+	return nil
 }
 
 func providerEvidenceText(fact domain.Fact, language domain.Language) string {

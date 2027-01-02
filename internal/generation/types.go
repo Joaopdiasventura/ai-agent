@@ -8,6 +8,7 @@ type Answer struct {
 	Text         string
 	Language     domain.Language
 	FactIDs      []domain.FactID
+	Claims       []Claim
 	Provider     string
 	FallbackCode string
 }

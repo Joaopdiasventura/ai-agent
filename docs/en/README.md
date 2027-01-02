@@ -37,13 +37,14 @@ flowchart LR
 ```bash
 go run ./cmd/ai-agent
 go run ./cmd/ai-agent-http
-go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v2-final.json
+go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v3-final.json
+go run ./cmd/reranker -folds=4 -artifact=/tmp/ai-agent-reranker-v1.json > /tmp/ai-agent-reranker-report.json
 go test ./...
 go test -race ./...
 go vet ./...
 ```
 
-Run the held-out split once after implementation and development tuning are frozen: `go run ./cmd/evaluate -split test -out evaluation/reports/test-v2-final.json`.
+Run the held-out split once after implementation and development tuning are frozen: `go run ./cmd/evaluate -split test -out evaluation/reports/test-v3-final.json`.
 
 Ask `Ele sabe Go?`, then `Does the profile list GGCompress as a personal project or a job?`, then `Ele sabe Rust?`. The first two show cited fact IDs, source statements, and kind metadata where present; the last demonstrates abstention. HTTP returns the same evidence through `POST /ask`.
 

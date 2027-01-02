@@ -11,12 +11,13 @@ import (
 )
 
 type Result struct {
-	Response        string           `json:"response"`
-	HasResponse     bool             `json:"has_response"`
-	Language        domain.Language  `json:"language"`
-	Confidence      float64          `json:"confidence"`
-	ConfidenceLevel confidence.Level `json:"confidence_level"`
-	Evidence        []Evidence       `json:"evidence,omitempty"`
+	Response        string             `json:"response"`
+	HasResponse     bool               `json:"has_response"`
+	Language        domain.Language    `json:"language"`
+	Confidence      float64            `json:"confidence"`
+	ConfidenceLevel confidence.Level   `json:"confidence_level"`
+	Evidence        []Evidence         `json:"evidence,omitempty"`
+	Claims          []generation.Claim `json:"claims,omitempty"`
 }
 
 type Evidence struct {

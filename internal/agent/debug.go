@@ -56,6 +56,7 @@ func (s *Service) DebugWithMode(question string, mode retrieval.Mode) (DebugResu
 			Confidence:      currentExecution.confidence.Score,
 			ConfidenceLevel: currentExecution.confidence.Level,
 			Evidence:        s.evidenceFor(currentExecution.answer.FactIDs, currentExecution.answer.Language),
+			Claims:          currentExecution.answer.Claims,
 		},
 		Query:      currentExecution.query,
 		Retrieval:  currentExecution.retrieval,

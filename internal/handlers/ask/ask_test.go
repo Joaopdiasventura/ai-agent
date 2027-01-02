@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"ai-agent/internal/agent"
+	"ai-agent/internal/domain"
+	"ai-agent/internal/generation"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +11,36 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestHandleSupportedAnswerReturnsClaimLevelCitations(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/ask", strings.NewReader(`{"content":"Does João know Go?"}`))
+	response := httptest.NewRecorder()
+	Answer(func(string) (agent.Result, error) {
+		return agent.Result{
+			Response: "João has experience with Go.", HasResponse: true,
+			Claims: []generation.Claim{{Text: "João has experience with Go.", FactIDs: []domain.FactID{"skill-go"}}},
+		}, nil
+	}).ServeHTTP(response, request)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", response.Code, response.Body.String())
+	}
+	var body map[string]any
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	claims, ok := body["claims"].([]any)
+	if !ok || len(claims) != 1 {
+		t.Fatalf("claim citations missing from HTTP response: %s", response.Body.String())
+	}
+	claim, ok := claims[0].(map[string]any)
+	if !ok || claim["text"] != "João has experience with Go." {
+		t.Fatalf("unexpected claim wire shape: %#v", claims[0])
+	}
+	factIDs, ok := claim["fact_ids"].([]any)
+	if !ok || len(factIDs) != 1 || factIDs[0] != "skill-go" {
+		t.Fatalf("unexpected claim citations: %#v", claim["fact_ids"])
+	}
+}
 
 func TestHandleValidQuestionReturnsResponse(t *testing.T) {
 	response := performAskRequest(t, `{"content":"Me fale sobre o auronix"}`)
