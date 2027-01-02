@@ -33,18 +33,62 @@ Definições das métricas:
 
 O gerador atual retorna claims estruturadas `{text, fact_ids}`. Claims do provider são verificadas por idioma, suporte lexical em evidência, IDs selecionados e consistência entre resposta e claims. O gerador determinístico representa sua resposta concisa como um claim composto com os IDs usados na realização. O verificador valida proveniência e suporte lexical conservador; não prova entailment nem resolve contradições semânticas.
 
+### Experimento de qualidade revisado por pessoas
+
+Os JSONs existentes de development e held-out não registram identidade de revisor, data de aprovação, adjudicação ou julgamentos de claims. Seus rótulos servem como proxies derivados do corpus, mas não são tratados como verdade de referência revisada por pessoas. `evaluation/human-review/reviewed-v1.json` está intencionalmente vazio. `candidates-v1.json` contém 48 perguntas bilíngues em 24 grupos pareados por idioma; as categorias propostas são dicas para a revisão, e cada item continua com `review_status: draft`, `split: unassigned`, `answerability: unreviewed` e IDs relevantes nulos. Nenhum draft é pontuado. Use a [planilha de revisão](../../evaluation/human-review/worksheet-v1.md) e os JSON Schemas versionados para aprovar casos sem alterar o código Go.
+
+Execute a comparação de development revisada e grave um relatório com novo nome:
+
+```bash
+go run ./cmd/evaluate-reviewed -split dev
+```
+
+Depois que os casos tiverem answerability e fatos gold aprovados, gere um pacote local com os claims exatos e a evidência selecionada que a pessoa precisa revisar:
+
+```bash
+go run ./cmd/evaluate-reviewed -split dev \
+  -out /tmp/ai-agent-human-review-run.json \
+  -review-packet-out /tmp/ai-agent-human-claim-review-v1.json
+```
+
+Esse pacote contém texto de respostas/evidências pessoais. Mantenha-o local e fora do controle de versão. Copie os julgamentos concluídos para `claim_reviews` de cada caso em `reviewed-v1.json`; o evaluator associa o texto exato do claim aos IDs de fatos citados.
+
+O comando compara retrieval lexical, vetor local feature-hash e híbrido nos mesmos casos aprovados. Reporta Recall@5, MRR, nDCG@5, acerto de resposta/abstenção, respostas falsas, abstenções desnecessárias, cobertura de citações dos fatos gold, cobertura de citações por claim, validade dos IDs citados e julgamentos humanos exatos dos claims. O reranker pairwise é avaliado out-of-fold em grupos de development e continua experimental; o baseline permanece padrão. Os outputs por caso contêm IDs, booleanos e fingerprints de claims, sem gravar texto bruto de respostas. Os agrupamentos por categoria e idioma aparecem quando há casos aprovados suficientes. O relatório JSON registra versão do Go, SO/arquitetura, `GOMAXPROCS` e configuração padrão de embeddings/geração.
+
+Para gravar opcionalmente o artefato treinado apenas nos casos revisados de development, use um caminho fora do repositório:
+
+```bash
+go run ./cmd/evaluate-reviewed -split dev \
+  -artifact /tmp/ai-agent-human-reranker-v1.json
+```
+
+Depois de congelar o sistema e os limiares, a verificação final do conjunto humano held-out pode treinar somente nos grupos de development aprovados e avaliar os grupos held-out aprovados uma única vez:
+
+```bash
+go run ./cmd/evaluate-reviewed -split heldout \
+  -out evaluation/reports/human-review-v1-heldout.json
+```
+
+A comparação opcional com embeddings fornecidos por provider fica desativada por padrão. Para autorizar o envio de statements não sensíveis do perfil na construção do índice e de perguntas revisadas durante as requisições para um provider de embedding já configurado, passe `--authorize-external-embedding`. Sem a flag ou sem a configuração, o relatório diz “not run”; credenciais nunca são impressas. A comparação padrão usa o feature-hash local e não faz chamadas externas.
+
+O critério de sucesso é fixado antes de coletar resultados revisados: a métrica primária é a taxa de entailment de claims julgada por pessoas. Todo claim produzido e todo julgamento registrado nos grupos pareados precisa corresponder antes de a comparação poder passar. O candidato precisa de intervalo bootstrap pareado por grupo de 95% acima de zero (2.000 reamostragens determinísticas, seed 1), ao menos cinco grupos com julgamentos de claims correspondentes nos dois sistemas e aumento de no máximo 5 pontos percentuais em respostas falsas e na taxa combinada de claims contraditos/unsupported. Os relatórios incluem vitórias, regressões, empates e recortes por categoria/idioma. Amostras menores ficam como inconclusivas; o intervalo é descritivo e não é chamado de significância estatística. Proveniência de citações é reportada separadamente e não comprova entailment semântico.
+
+O relatório atual é [human-review-v1 development](../../evaluation/reports/human-review-v1-dev.json): **incomplete**, zero casos aprovados, 48 drafts não revisados excluídos da pontuação e nenhuma melhoria demonstrada. Nenhum provider semântico foi consultado. A comparação de qualidade humana e a avaliação de generalização do reranker continuam aguardando revisão; não há justificativa para alterar o comportamento padrão ou afirmar ganho de qualidade.
+
+Na verificação do baseline do checkout atual, a execução determinística local de `cmd/evaluate -split dev` em 2027-01-01 bateu exatamente com o relatório v3 versionado: 24 casos / 18 respondíveis; R@5/MRR/nDCG@5 lexical `0,639/0,612/0,588`, vetor local feature-hash `0,472/0,478/0,423` e híbrido `1,000/0,844/0,877`. Houve 0 respostas falsas nos três modos; vetor teve uma abstenção desnecessária e lexical/híbrido tiveram 0. Ambiente: Go 1.27.3, Linux/amd64, `GOMAXPROCS=12` (padrão do Go, sem override), feature-hash local de 256 dimensões, sem provider de geração ou embedding. Esses valores continuam sendo proxies dos rótulos do corpus e não são um resultado humano baseline-versus-candidato.
+
 ### Formato futuro para revisão humana
 
-Os arquivos existentes `dev.json` e `test.json` permanecem inalterados. Julgamentos humanos futuros devem ficar em arquivo separado com o formato `human-review-v1` abaixo. Não adicione registros antes de uma pessoa revisar o rótulo de resposta, todos os IDs de fatos relevantes do perfil e o julgamento de cada claim. Os campos documentam apenas o formato; este documento não adiciona exemplos.
+Os arquivos existentes `dev.json` e `test.json` permanecem inalterados. Julgamentos humanos ficam no arquivo separado `human-review-v1`. Não copie um draft para ele até que uma pessoa confira answerability, todos os IDs de fatos relevantes e os julgamentos de cada claim factual. Mantenha cada grupo de paráfrases em um único split e fold.
 
 | Campo | Tipo | Regra de revisão |
 | --- | --- | --- |
 | `schema_version` | string fixa `human-review-v1` | Marcador obrigatório da versão. |
-| `case_id`, `question`, `language`, `category` | valores string | Preserve a pergunta exata revisada e registre idioma/categoria. |
+| `case_id`, `group_id`, `question`, `language`, `category`, `split` | valores string | Preserve o texto exato; agrupe paráfrases e mantenha o grupo inteiro em `dev` ou `heldout`. |
 | `answerability` | `answerable` ou `abstain` | Uma pessoa decide se o perfil dá suporte à resposta. |
 | `relevant_fact_ids` | array de IDs de fatos do perfil | Inclua todos os fatos necessários; use array vazio para pergunta sem suporte. |
-| `claim_reviews` | array com `claim_text`, `evidence_fact_ids` e `judgment` | `judgment` usa `entailed`, `partial`, `contradicted` ou `unsupported`, atribuído por uma pessoa. |
-| `reviewer_id`, `adjudicated` | string e boolean | Identifique quem revisou e se divergências foram resolvidas. |
+| `claim_reviews` | array com `system_variant`, `claim_text`, `fact_ids`, `judgment` e `reviewer_id` | `judgment` usa `entailed`, `partial`, `contradicted` ou `unsupported`, avaliado contra a evidência citada. |
+| `review_status`, `reviewer_id`, `reviewed_at`, `adjudicated` | aprovação, revisor, data RFC3339, boolean | O loader pontua somente registros aprovados e adjudicados com proveniência. |
 
 Mantenha registros revisados por pessoas separados dos relatórios proxy derivados do corpus até que exista um conjunto realmente revisado. Atualmente nenhuma métrica de revisão semântica é reportada.
 
@@ -52,7 +96,17 @@ Mantenha registros revisados por pessoas separados dos relatórios proxy derivad
 
 `cmd/reranker` gera pares somente quando um candidato manualmente rotulado como relevante e um candidato não relevante aparecem juntos na lista de candidatos baseline da mesma pergunta development. Usa quatro folds determinísticos agrupados por case ID, para que candidatos de uma pergunta não passem entre treino e validação. Cada fold reporta Recall@5, MRR e nDCG@5 baseline e learned, além de vitórias, regressões e empates por pergunta. O artefato final é treinado em todos os casos development somente depois da comparação out-of-fold. O artefato inclui schema, features ordenadas, pesos finitos, fingerprint dos dados de treino e checksum SHA-256. O serviço normal não o carrega; o ranker existente continua sendo o padrão e fallback.
 
-Case IDs são os únicos rótulos de agrupamento disponíveis. Não existem IDs revisados de famílias de paráfrases, então perguntas semanticamente relacionadas ainda podem cair em folds diferentes. Validação cruzada em 24 casos development é exploratória e não estabelece generalização.
+`cmd/reranker` usa case IDs porque os JSONs do corpus não têm grupos de paráfrases revisados. `cmd/evaluate-reviewed` usa `group_id` dos registros aprovados e rejeita grupos que cruzem development e held-out. A validação cruzada em um conjunto humano pequeno continua exploratória e não estabelece generalização.
+
+Uma nova verificação do reranker somente com rótulos do corpus em development usou 24 casos, 24 grupos por case ID, quatro folds e 918 pares de treino:
+
+```bash
+go run ./cmd/reranker -folds=4 \
+  -artifact=/tmp/ai-agent-reranker-v1.json \
+  > /tmp/ai-agent-reranker-report.json
+```
+
+Recall@5 / MRR / nDCG@5 baseline out-of-fold foi `1,000/0,844/0,877`; o learned mediu `0,917/0,836/0,842`, com 2 vitórias, 3 regressões e 13 empates por caso respondível. Esses rótulos existentes de development não têm proveniência humana verificada, então isso não é comparação de qualidade humana nem atende ao critério do conjunto revisado. O reranker aprendido permanece opcional e fora do caminho padrão.
 
 `evaluation/reports/heldout-baseline.json` é um snapshot histórico do corpus anterior, com 10 casos. Ele foi preservado e não representa o conjunto candidato expandido de 18 casos. Os relatórios v2 usam novos nomes de arquivo para não sobrescrever o baseline histórico. No v2, `answerability_proxy` combinava concordância na decisão de resposta/abstenção com citação de todos os fatos gold; o v3 separa resposta/abstenção de `gold_fact_citation_coverage`. Os resultados são descritivos para corpora pequenos e não estabelecem desempenho geral.
 

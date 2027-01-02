@@ -1,0 +1,31 @@
+{
+  "schema_version": "human-review-v1",
+  "status": "incomplete",
+  "reason": "no approved human-reviewed cases exist for this split",
+  "split": "dev",
+  "review_set_version": "human-review-v1",
+  "reviewed_split_fingerprint": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "environment": {
+    "go_version": "go1.27.3",
+    "os": "linux",
+    "architecture": "amd64",
+    "gomaxprocs": 12,
+    "default_embedding": "local-feature-hash-v1",
+    "embedding_dimensions": 256,
+    "generation_mode": "deterministic-no-provider",
+    "external_embedding_authorized": false
+  },
+  "reviewed_cases": 0,
+  "reviewed_groups": 0,
+  "unreviewed_candidate_drafts_not_scored": 48,
+  "primary_metric": "human claim entailment rate (entailed / reviewed claims)",
+  "guardrail": "false-answer and contradicted-or-unsupported-claim rates must not increase by more than 5 percentage points",
+  "learned_reranker_status": "not run: requires at least two reviewed development groups with usable retrieval pairs",
+  "semantic_embedding_status": "not run: explicit authorization and provider configuration are both required",
+  "notes": [
+    "Unreviewed candidate drafts are not scored and contain no answerability or relevant-fact labels.",
+    "Existing corpus-derived evaluation labels have no verified human-review provenance and are not substituted for this set.",
+    "Citation membership and lexical support are provenance checks, not semantic entailment judgments.",
+    "A quality improvement is not demonstrated until paired grouped evaluation meets the primary metric and guardrails."
+  ]
+}

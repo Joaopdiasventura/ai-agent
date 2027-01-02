@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "human-review-candidates-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "review_status", "cases"],
+  "properties": {
+    "schema_version": {"const": "human-review-candidates-v1"},
+    "review_status": {"const": "unreviewed"},
+    "cases": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["case_id", "group_id", "split", "language", "category", "proposed_category", "question", "answerability", "relevant_fact_ids", "review_status", "claim_reviews", "reviewer_id", "reviewed_at", "adjudicated"], "properties": {
+      "case_id": {"type": "string", "minLength": 1}, "group_id": {"type": "string", "minLength": 1}, "split": {"const": "unassigned"},
+      "language": {"enum": ["pt", "en"]}, "category": {"type": ["null", "string"]}, "proposed_category": {"type": "string"},
+      "question": {"type": "string", "minLength": 1}, "answerability": {"const": "unreviewed"}, "relevant_fact_ids": {"type": "null"},
+      "review_status": {"const": "draft"}, "claim_reviews": {"type": "array", "maxItems": 0}, "reviewer_id": {"const": ""}, "reviewed_at": {"const": ""}, "adjudicated": {"const": false}
+    }}}
+  }
+}

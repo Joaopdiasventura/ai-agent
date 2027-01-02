@@ -23,6 +23,7 @@ var benchmarkFS embed.FS
 
 type BenchmarkCase struct {
 	ID          string          `json:"id"`
+	GroupID     string          `json:"group_id,omitempty"`
 	Question    string          `json:"question"`
 	Category    Category        `json:"category"`
 	Language    domain.Language `json:"language"`

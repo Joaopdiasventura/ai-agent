@@ -184,6 +184,11 @@ func TestGroupedRerankerKeepsDevelopmentQuestionsWithinSingleFolds(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(cases) < 2 {
+		t.Fatal("development fixture unexpectedly has fewer than two cases")
+	}
+	cases[0].GroupID = "test-paraphrase-family"
+	cases[1].GroupID = "test-paraphrase-family"
 	service, err := agent.NewWithProvider(nil)
 	if err != nil {
 		t.Fatal(err)
@@ -192,7 +197,7 @@ func TestGroupedRerankerKeepsDevelopmentQuestionsWithinSingleFolds(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.QuestionCount != len(cases) || report.FoldCount != 4 || len(report.Folds) != 4 {
+	if report.QuestionCount != len(cases) || report.GroupCount != len(cases)-1 || report.FoldCount != 4 || len(report.Folds) != 4 {
 		t.Fatalf("unexpected grouped evaluation shape: %#v", report)
 	}
 	if report.Baseline.Cases != len(cases) || report.Learned.Cases != len(cases) || report.Baseline.Answerable != report.Learned.Answerable {
@@ -212,6 +217,15 @@ func TestGroupedRerankerKeepsDevelopmentQuestionsWithinSingleFolds(t *testing.T)
 				t.Fatalf("question %s was validated in multiple folds", id)
 			}
 			seenValidation[id] = struct{}{}
+		}
+		trainGroups := make(map[string]struct{}, len(fold.TrainingGroupIDs))
+		for _, id := range fold.TrainingGroupIDs {
+			trainGroups[id] = struct{}{}
+		}
+		for _, id := range fold.ValidationGroupIDs {
+			if _, leaked := trainGroups[id]; leaked {
+				t.Fatalf("paraphrase group %s leaked from training into fold %d validation", id, fold.Fold)
+			}
 		}
 		if fold.TrainingPairs == 0 {
 			t.Fatalf("fold %d has no within-question pairwise training data", fold.Fold)

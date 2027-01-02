@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "human-review-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cases"],
+  "properties": {
+    "schema_version": {"const": "human-review-v1"},
+    "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "group_id", "split", "language", "category", "question", "answerability", "relevant_fact_ids", "review_status", "reviewer_id", "reviewed_at", "adjudicated", "claim_reviews"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "group_id": {"type": "string", "minLength": 1},
+        "split": {"enum": ["dev", "heldout"]},
+        "language": {"enum": ["pt", "en"]},
+        "category": {"type": "string", "minLength": 1},
+        "question": {"type": "string", "minLength": 1},
+        "answerability": {"enum": ["answerable", "abstain"]},
+        "relevant_fact_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "review_status": {"const": "approved"},
+        "reviewer_id": {"type": "string", "minLength": 1},
+        "reviewed_at": {"type": "string", "format": "date-time"},
+        "adjudicated": {"const": true},
+        "claim_reviews": {"type": "array", "items": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system_variant", "claim_text", "fact_ids", "judgment", "reviewer_id"],
+      "properties": {
+        "system_variant": {"enum": ["lexical", "vector", "hybrid", "hybrid_learned", "semantic_vector", "semantic_hybrid"]},
+        "claim_text": {"type": "string", "minLength": 1},
+        "fact_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "judgment": {"enum": ["entailed", "partial", "contradicted", "unsupported"]},
+        "reviewer_id": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

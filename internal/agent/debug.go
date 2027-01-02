@@ -35,6 +35,20 @@ func (s *Service) DebugWithMode(question string, mode retrieval.Mode) (DebugResu
 		return DebugResult{}, err
 	}
 
+	return s.debugResult(currentExecution), nil
+}
+
+// DebugWithLearnedReranker runs the optional artifact after the current
+// baseline ranker. It is an evaluation hook and does not alter Answer's default.
+func (s *Service) DebugWithLearnedReranker(question string, mode retrieval.Mode, learned ranking.LearnedArtifact) (DebugResult, error) {
+	currentExecution, err := s.executeModeWithReranker(question, mode, &learned)
+	if err != nil {
+		return DebugResult{}, err
+	}
+	return s.debugResult(currentExecution), nil
+}
+
+func (s *Service) debugResult(currentExecution execution) DebugResult {
 	hasResponse :=
 		executionHasResponse(
 			currentExecution,
@@ -65,5 +79,5 @@ func (s *Service) DebugWithMode(question string, mode retrieval.Mode) (DebugResu
 		Plan:       currentExecution.plan,
 		Generation: currentExecution.answer,
 		Confidence: currentExecution.confidence,
-	}, nil
+	}
 }

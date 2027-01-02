@@ -197,6 +197,10 @@ func (s *Service) execute(
 }
 
 func (s *Service) executeMode(question string, mode retrieval.Mode) (current execution, resultErr error) {
+	return s.executeModeWithReranker(question, mode, nil)
+}
+
+func (s *Service) executeModeWithReranker(question string, mode retrieval.Mode, learned *ranking.LearnedArtifact) (current execution, resultErr error) {
 	started := time.Now()
 	var retrievalFallbacks []string
 	generationFallback := ""
@@ -254,6 +258,13 @@ func (s *Service) executeMode(question string, mode retrieval.Mode) (current exe
 			retrieved,
 			40,
 		)
+	if learned != nil {
+		var err error
+		ranked, err = learned.Rerank(ranked)
+		if err != nil {
+			return execution{}, fmt.Errorf("apply learned reranker: %w", err)
+		}
+	}
 
 	reasoned :=
 		s.reasoner.Reason(

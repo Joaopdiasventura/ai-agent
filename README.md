@@ -26,14 +26,16 @@ The process initializes one service and reuses its indexes for requests. The API
 Development examples and the held-out test examples are stored separately. Use development data when changing retrieval or thresholds. Run the test split for a final report, without tuning against it:
 
 ```bash
-go run ./cmd/evaluate -split dev -out evaluation/reports/dev-v3-final.json
+go run ./cmd/evaluate -split dev -out /tmp/ai-agent-dev-v3-check.json
 # Optional development-only grouped reranker experiment; does not affect defaults
 go run ./cmd/reranker -folds=4 -artifact=/tmp/ai-agent-reranker-v1.json > /tmp/ai-agent-reranker-report.json
 # After development work is complete, run this held-out command once:
-go run ./cmd/evaluate -split test -out evaluation/reports/test-v3-final.json
+go run ./cmd/evaluate -split test -out /tmp/ai-agent-test-v3-check.json
 ```
 
 The evaluation prints a readable summary and writes a machine-readable report with lexical-only, vector-only, and hybrid retrieval metrics, claim citation coverage, false answers, unnecessary abstentions, language, per-category and per-language results, fallback codes, failures, latency, and allocation data. Answerability is a corpus-label proxy, not a human semantic judgment. The report records embedding and index versions.
+
+The separate [human-reviewed evaluation workflow](./docs/en/evaluation-testing.md#human-reviewed-quality-experiment) does not score draft questions; the current worksheet and annotation files live in `evaluation/human-review/`.
 
 ## Optional generation provider and privacy
 
