@@ -1,4 +1,855 @@
 {
   "schema_version": "human-review-v1",
-  "cases": []
+  "cases": [
+    {
+      "case_id": "draft-go-experience-pt",
+      "group_id": "draft-go-experience",
+      "split": "dev",
+      "language": "pt",
+      "category": "technology_usage",
+      "question": "Em quais tipos de trabalho você usou Go?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "skill-go",
+        "experience-ufind-go-lambda-ai",
+        "project-xtube-go",
+        "project-ggcompress-go"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-go-experience-en",
+      "group_id": "draft-go-experience",
+      "split": "dev",
+      "language": "en",
+      "category": "technology_usage",
+      "question": "What kinds of work have you used Go for?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "skill-go",
+        "experience-ufind-go-lambda-ai",
+        "project-xtube-go",
+        "project-ggcompress-go"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-kafka-project-pt",
+      "group_id": "draft-kafka-project",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Em qual projeto você trabalhou com Kafka e qual era o uso?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-kafka",
+        "project-xtube-progress-events"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-kafka-project-en",
+      "group_id": "draft-kafka-project",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "Which project involved Kafka, and what was it used for?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-kafka",
+        "project-xtube-progress-events"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ggcompress-concurrency-pt",
+      "group_id": "draft-ggcompress-concurrency",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Como o GGCompress organizava o processamento concorrente?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-ggcompress-concurrency",
+        "project-ggcompress-goroutines"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ggcompress-concurrency-en",
+      "group_id": "draft-ggcompress-concurrency",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "How did GGCompress organize concurrent processing?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-ggcompress-concurrency",
+        "project-ggcompress-goroutines"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-fiap-education-pt",
+      "group_id": "draft-fiap-education",
+      "split": "dev",
+      "language": "pt",
+      "category": "education",
+      "question": "Qual curso você está fazendo na FIAP?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "education-fiap-course",
+        "education-fiap-institution"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-fiap-education-en",
+      "group_id": "draft-fiap-education",
+      "split": "dev",
+      "language": "en",
+      "category": "education",
+      "question": "What program are you studying at FIAP?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "education-fiap-course",
+        "education-fiap-institution"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-current-role-pt",
+      "group_id": "draft-current-role",
+      "split": "dev",
+      "language": "pt",
+      "category": "experience",
+      "question": "Qual é sua função profissional atual?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-role",
+        "experience-colmeia-company"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-current-role-en",
+      "group_id": "draft-current-role",
+      "split": "dev",
+      "language": "en",
+      "category": "experience",
+      "question": "What is your current professional role?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-role",
+        "experience-colmeia-company"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ufind-period-pt",
+      "group_id": "draft-ufind-period",
+      "split": "dev",
+      "language": "pt",
+      "category": "timeline",
+      "question": "Em que período você trabalhou na uFind?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-junior-role",
+        "experience-ufind-role",
+        "experience-ufind-company"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ufind-period-en",
+      "group_id": "draft-ufind-period",
+      "split": "dev",
+      "language": "en",
+      "category": "timeline",
+      "question": "During what period did you work at uFind?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-junior-role",
+        "experience-ufind-role",
+        "experience-ufind-company"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-team-pt",
+      "group_id": "draft-xtube-team",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Quantas pessoas havia na equipe do X Tube descrita no currículo?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-team-size"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-team-en",
+      "group_id": "draft-xtube-team",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "How many people were on the X Tube team described in the résumé?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-team-size"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-auronix-transfers-pt",
+      "group_id": "draft-auronix-transfers",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "O que o projeto Auronix fazia com as transferências?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-auronix-financial-features",
+        "project-auronix-transfers"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-auronix-transfers-en",
+      "group_id": "draft-auronix-transfers",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "What did the Auronix project do with transfers?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-auronix-financial-features",
+        "project-auronix-transfers"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-aws-certification-pt",
+      "group_id": "draft-aws-certification",
+      "split": "dev",
+      "language": "pt",
+      "category": "certification",
+      "question": "Que temas aparecem na certificação AWS registrada no perfil?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "certification-aws"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-aws-certification-en",
+      "group_id": "draft-aws-certification",
+      "split": "dev",
+      "language": "en",
+      "category": "certification",
+      "question": "Which topics are covered by the AWS certification listed in the profile?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "certification-aws"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-edb-certification-pt",
+      "group_id": "draft-edb-certification",
+      "split": "dev",
+      "language": "pt",
+      "category": "certification",
+      "question": "Qual certificação de Postgres consta no perfil?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "certification-edb"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-edb-certification-en",
+      "group_id": "draft-edb-certification",
+      "split": "dev",
+      "language": "en",
+      "category": "certification",
+      "question": "Which Postgres certification is listed in the profile?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "certification-edb"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-duraxis-query-pt",
+      "group_id": "draft-duraxis-query",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Que resultado de latência de consulta foi medido no Duraxis?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "achievement-duraxis-query-p50"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-duraxis-query-en",
+      "group_id": "draft-duraxis-query",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "What query-latency result was measured for Duraxis?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "achievement-duraxis-query-p50"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ufind-workers-pt",
+      "group_id": "draft-ufind-workers",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Que problema de configuração de threads de worker foi tratado na uFind?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-junior-worker-threads"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ufind-workers-en",
+      "group_id": "draft-ufind-workers",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "What worker-thread configuration issue was addressed at uFind?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-junior-worker-threads"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-vox-load-pt",
+      "group_id": "draft-vox-load",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Quais números foram observados no teste de carga do Vox?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-load-test"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-vox-load-en",
+      "group_id": "draft-vox-load",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "What figures were observed in the Vox load test?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-load-test"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-vox-storage-pt",
+      "group_id": "draft-vox-storage",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Qual banco de dados o Vox usa para persistir votos?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-postgresql",
+        "project-vox-vote-integrity"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-vox-storage-en",
+      "group_id": "draft-vox-storage",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "Which database does Vox use to persist votes?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-postgresql",
+        "project-vox-vote-integrity"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-processing-pt",
+      "group_id": "draft-xtube-processing",
+      "split": "dev",
+      "language": "pt",
+      "category": "project",
+      "question": "Como os vídeos eram processados no X Tube?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-ffmpeg-pipeline",
+        "project-xtube-go"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-processing-en",
+      "group_id": "draft-xtube-processing",
+      "split": "dev",
+      "language": "en",
+      "category": "project",
+      "question": "How were videos processed on X Tube?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-ffmpeg-pipeline",
+        "project-xtube-go"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-colmeia-sharing-pt",
+      "group_id": "draft-colmeia-sharing",
+      "split": "dev",
+      "language": "pt",
+      "category": "experience",
+      "question": "Que recurso relacionado ao compartilhamento de clientes foi feito na ColmeIA?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-client-sharing"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-colmeia-sharing-en",
+      "group_id": "draft-colmeia-sharing",
+      "split": "dev",
+      "language": "en",
+      "category": "experience",
+      "question": "What client-sharing capability was built at ColmeIA?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-client-sharing"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-go-cert-use-pt",
+      "group_id": "draft-go-experience",
+      "split": "dev",
+      "language": "pt",
+      "category": "technology_usage",
+      "question": "Em que contexto profissional o perfil menciona Go?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-go-lambda-ai"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-go-cert-use-en",
+      "group_id": "draft-go-experience",
+      "split": "dev",
+      "language": "en",
+      "category": "technology_usage",
+      "question": "In what work context does the profile mention Go?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-ufind-go-lambda-ai"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-vox-purpose-pt",
+      "group_id": "draft-project-vox-purpose",
+      "split": "heldout",
+      "language": "pt",
+      "category": "project",
+      "question": "Quais objetivos de desempenho o Vox priorizava?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-performance"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-vox-purpose-en",
+      "group_id": "draft-project-vox-purpose",
+      "split": "heldout",
+      "language": "en",
+      "category": "project",
+      "question": "Which performance goals did Vox prioritize?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-vox-performance"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-observability-pt",
+      "group_id": "draft-xtube-observability",
+      "split": "heldout",
+      "language": "pt",
+      "category": "project",
+      "question": "Como o X Tube acompanhava processamento e falhas?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-observability"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-xtube-observability-en",
+      "group_id": "draft-xtube-observability",
+      "split": "heldout",
+      "language": "en",
+      "category": "project",
+      "question": "How did X Tube track processing and failures?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-xtube-observability"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ggcompress-goroutines-pt",
+      "group_id": "draft-ggcompress-goroutines",
+      "split": "heldout",
+      "language": "pt",
+      "category": "project",
+      "question": "Como as goroutines eram usadas no GGCompress?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-ggcompress-goroutines"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-ggcompress-goroutines-en",
+      "group_id": "draft-ggcompress-goroutines",
+      "split": "heldout",
+      "language": "en",
+      "category": "project",
+      "question": "How were goroutines used in GGCompress?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-ggcompress-goroutines"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-education-etec-pt",
+      "group_id": "draft-education-etec",
+      "split": "heldout",
+      "language": "pt",
+      "category": "education",
+      "question": "Qual instituição aparece na formação técnica?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "education-etec-course",
+        "education-etec-institution"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-education-etec-en",
+      "group_id": "draft-education-etec",
+      "split": "heldout",
+      "language": "en",
+      "category": "education",
+      "question": "Which institution is listed for the technical education?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "education-etec-course",
+        "education-etec-institution"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-duraxis-pt",
+      "group_id": "draft-project-duraxis",
+      "split": "heldout",
+      "language": "pt",
+      "category": "project",
+      "question": "Qual era o objetivo principal do Duraxis?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-duraxis-joao",
+        "project-duraxis-cost-based-planner"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-duraxis-en",
+      "group_id": "draft-project-duraxis",
+      "split": "heldout",
+      "language": "en",
+      "category": "project",
+      "question": "What was the main goal of Duraxis?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-duraxis-joao",
+        "project-duraxis-cost-based-planner"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-votrix-pt",
+      "group_id": "draft-project-votrix",
+      "split": "heldout",
+      "language": "pt",
+      "category": "project",
+      "question": "Que melhoria de desempenho foi registrada para o Votrix?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-votrix-throughput",
+        "project-votrix-p99"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-project-votrix-en",
+      "group_id": "draft-project-votrix",
+      "split": "heldout",
+      "language": "en",
+      "category": "project",
+      "question": "What performance improvement was recorded for Votrix?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "project-votrix-throughput",
+        "project-votrix-p99"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-experience-colmeia-pt",
+      "group_id": "draft-experience-colmeia",
+      "split": "heldout",
+      "language": "pt",
+      "category": "experience",
+      "question": "Em qual contexto a ColmeIA aparece na experiência profissional?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-company",
+        "experience-colmeia-role",
+        "experience-colmeia-diagram-platform"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    },
+    {
+      "case_id": "draft-experience-colmeia-en",
+      "group_id": "draft-experience-colmeia",
+      "split": "heldout",
+      "language": "en",
+      "category": "experience",
+      "question": "In what context does ColmeIA appear in the work experience?",
+      "answerability": "answerable",
+      "relevant_fact_ids": [
+        "experience-colmeia-company",
+        "experience-colmeia-role",
+        "experience-colmeia-diagram-platform"
+      ],
+      "review_status": "approved",
+      "reviewer_id": "Joaopdiasventura",
+      "reviewed_at": "2027-01-01T22:12:24-03:00",
+      "adjudicated": true,
+      "claim_reviews": []
+    }
+  ]
 }
